@@ -1,24 +1,47 @@
 package pt.ubi.di.pdm.projetogrupopdm;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+
+import pt.ubi.di.pdm.projetogrupopdm.common.auth.AuthRepository;
+import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
+import pt.ubi.di.pdm.projetogrupopdm.common.auth.LoginActivity;
 
 public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        SessionManager sessionManager = new SessionManager(this);
+        AuthRepository authRepository = new AuthRepository(this);
+
+        TextView tvRoleInfo = findViewById(R.id.tvRoleInfo);
+        Button btnLogout = findViewById(R.id.btnLogout);
+
+        String role = getIntent().getStringExtra("USER_ROLE");
+        if (role == null) {
+            role = sessionManager.getRole();
+        }
+
+        if ("camara".equalsIgnoreCase(role)) {
+            tvRoleInfo.setText("Backoffice\n(Role: camara)");
+        } else {
+            tvRoleInfo.setText("Frontoffice\n(Role: cidadao)");
+        }
+
+        btnLogout.setOnClickListener(v -> {
+            authRepository.logout();
+
+            Intent intent = new Intent(MainActivity.this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
         });
     }
 }

@@ -4,6 +4,9 @@
         <!-- Customize your light theme here. -->
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
+    <style name="BackofficeNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">#DDF3EC</item>
+    </style>
 
     <style name="Theme.ProjetoGrupoPDM" parent="Base.Theme.ProjetoGrupoPDM" />
 </resources>

@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import pt.ubi.di.pdm.projetogrupopdm.MainActivity;
 import pt.ubi.di.pdm.projetogrupopdm.R;
+import pt.ubi.di.pdm.projetogrupopdm.backoffice.BackofficeActivity;
 import pt.ubi.di.pdm.projetogrupopdm.common.auth.AuthRepository;
 import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
 import pt.ubi.di.pdm.projetogrupopdm.common.model.User;
@@ -93,7 +94,7 @@ public class LoginActivity extends AppCompatActivity {
         Intent intent;
 
         if ("camara".equalsIgnoreCase(role)) {
-            intent = new Intent(this, MainActivity.class);
+            intent = new Intent(this, BackofficeActivity.class);
         } else {
             intent = new Intent(this, MainActivity.class);
         }

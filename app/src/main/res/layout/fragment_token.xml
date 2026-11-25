@@ -82,7 +82,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="186 400"
+                        android:text="0"
                         android:textColor="#FFFFFF"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -110,7 +110,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="71 200"
+                        android:text="0"
                         android:textColor="#FFFFFF"
                         android:textSize="22sp"
                         android:textStyle="bold" />
@@ -119,6 +119,7 @@
 
             <!-- Gráfico de barras duplas (S1 a S6) -->
             <LinearLayout
+                android:id="@+id/layoutTokenBars"
                 android:layout_width="match_parent"
                 android:layout_height="120dp"
                 android:layout_marginTop="16dp"
@@ -128,8 +129,8 @@
                 <!-- S1 -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                        <View android:layout_width="10dp" android:layout_height="44dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
-                        <View android:layout_width="10dp" android:layout_height="16dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
                     </LinearLayout>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="S1" android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
@@ -137,8 +138,8 @@
                 <!-- S2 -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                        <View android:layout_width="10dp" android:layout_height="54dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
-                        <View android:layout_width="10dp" android:layout_height="22dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
                     </LinearLayout>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="S2" android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
@@ -146,8 +147,8 @@
                 <!-- S3 -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                        <View android:layout_width="10dp" android:layout_height="64dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
-                        <View android:layout_width="10dp" android:layout_height="28dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
                     </LinearLayout>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="S3" android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
@@ -155,8 +156,8 @@
                 <!-- S4 -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                        <View android:layout_width="10dp" android:layout_height="72dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
-                        <View android:layout_width="10dp" android:layout_height="34dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
                     </LinearLayout>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="S4" android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
@@ -164,8 +165,8 @@
                 <!-- S5 -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                        <View android:layout_width="10dp" android:layout_height="80dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
-                        <View android:layout_width="10dp" android:layout_height="40dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
                     </LinearLayout>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="S5" android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
@@ -173,8 +174,8 @@
                 <!-- S6 -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
                     <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="bottom" android:orientation="horizontal">
-                        <View android:layout_width="10dp" android:layout_height="88dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
-                        <View android:layout_width="10dp" android:layout_height="46dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#0B2545" />
+                        <View android:layout_width="10dp" android:layout_height="6dp" android:layout_marginStart="3dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#10B981" />
                     </LinearLayout>
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="S6" android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
@@ -197,7 +198,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:text="Emitidos (milhares)"
+                    android:text="Emitidos"
                     android:textColor="#475569"
                     android:textSize="12sp" />
 
@@ -245,7 +246,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="38%"
+                        android:text="0%"
                         android:textColor="#0B2545"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -272,7 +273,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
-                        android:text="≈ 0,55 €"
+                        android:text="0,00 €"
                         android:textColor="#0B2545"
                         android:textSize="18sp"
                         android:textStyle="bold" />
@@ -280,7 +281,7 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- CARTÃO 2: Inquérito Flash · Pólo IV à noite -->
+        <!-- CARTÃO 2: Inquérito Flash -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -308,7 +309,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
-                    android:text="Inquérito Flash · Pólo IV à noite"
+                    android:text="Inquérito Flash"
                     android:textColor="#0B2545"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -320,54 +321,55 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="16dp"
-                android:text="Respostas anónimas · n = 301"
+                android:text="Respostas anónimas · n = 0"
                 android:textColor="#64748B"
                 android:textSize="13sp" />
 
             <!-- 5 colunas de sentimento -->
             <LinearLayout
+                android:id="@+id/layoutSurveyColumns"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="bottom"
                 android:orientation="horizontal">
 
-                <!-- 1. Muito seguro (9%) -->
+                <!-- 1. Muito seguro -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="42dp" android:layout_height="26dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#10B981" />
+                    <View android:layout_width="42dp" android:layout_height="6dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#10B981" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="😊" android:textSize="22sp" />
-                    <TextView android:id="@+id/tvSurveyPct1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="9%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvSurveyPct1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="0%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Muito\nseguro" android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- 2. Seguro (18%) -->
+                <!-- 2. Seguro -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="42dp" android:layout_height="48dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#10B981" />
+                    <View android:layout_width="42dp" android:layout_height="6dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#10B981" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="🙂" android:textSize="22sp" />
-                    <TextView android:id="@+id/tvSurveyPct2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="18%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvSurveyPct2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="0%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Seguro\n " android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- 3. Neutro (24%) -->
+                <!-- 3. Neutro -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="42dp" android:layout_height="64dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#64748B" />
+                    <View android:layout_width="42dp" android:layout_height="6dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#64748B" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="😐" android:textSize="22sp" />
-                    <TextView android:id="@+id/tvSurveyPct3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="24%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvSurveyPct3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="0%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Neutro\n " android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- 4. Inseguro (31%) -->
+                <!-- 4. Inseguro -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="42dp" android:layout_height="84dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#0B2545" />
+                    <View android:layout_width="42dp" android:layout_height="6dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#0B2545" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="🙁" android:textSize="22sp" />
-                    <TextView android:id="@+id/tvSurveyPct4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="31%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvSurveyPct4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="0%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Inseguro\n " android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
 
-                <!-- 5. Muito inseguro (18%) -->
+                <!-- 5. Muito inseguro -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="42dp" android:layout_height="48dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#0B2545" />
+                    <View android:layout_width="42dp" android:layout_height="6dp" android:background="@drawable/bg_bar_top_rounded" android:backgroundTint="#0B2545" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="☹️" android:textSize="22sp" />
-                    <TextView android:id="@+id/tvSurveyPct5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="18%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/tvSurveyPct5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="0%" android:textColor="#0B2545" android:textSize="13sp" android:textStyle="bold" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:text="Muito\ninseguro" android:textColor="#64748B" android:textSize="11sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -432,7 +434,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:lineSpacingExtra="2dp"
-                    android:text="Reforçar a Linha UBI às 8h e 13h nos Pólos I e das Engenharias."
+                    android:text="Sem dados suficientes no período para gerar alertas operacionais."
                     android:textColor="#334155"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -463,7 +465,7 @@
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:lineSpacingExtra="2dp"
-                    android:text="Avaliar iluminação e vigilância na paragem do Pólo IV."
+                    android:text="A aguardar respostas ao inquérito flash e movimentação de U-Points."
                     android:textColor="#334155"
                     android:textSize="13sp" />
             </LinearLayout>

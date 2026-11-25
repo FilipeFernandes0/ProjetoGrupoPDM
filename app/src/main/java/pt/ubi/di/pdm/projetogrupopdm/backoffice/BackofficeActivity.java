@@ -4,8 +4,10 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
@@ -14,10 +16,11 @@ import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
-import pt.ubi.di.pdm.projetogrupopdm.common.auth.AuthRepository;
 import pt.ubi.di.pdm.projetogrupopdm.backoffice.heatmap.HeatmapFragment;
 import pt.ubi.di.pdm.projetogrupopdm.backoffice.summary.SummaryFragment;
 import pt.ubi.di.pdm.projetogrupopdm.backoffice.tokens.TokenFragment;
+import pt.ubi.di.pdm.projetogrupopdm.backoffice.viewModel.BackofficeViewModel;
+import pt.ubi.di.pdm.projetogrupopdm.common.auth.AuthRepository;
 import pt.ubi.di.pdm.projetogrupopdm.common.auth.LoginActivity;
 
 public class BackofficeActivity extends AppCompatActivity {
@@ -34,6 +37,18 @@ public class BackofficeActivity extends AppCompatActivity {
         // Cria ou recupera o ViewModel partilhado com os 3 Fragments
         viewModel = new ViewModelProvider(this).get(BackofficeViewModel.class);
         AuthRepository authRepository = new AuthRepository(this);
+        TextView tvNovosHoje = findViewById(R.id.tvNovosApp); // usa o @+id que deste a essa tag no activity_backoffice.xml
+        tvNovosHoje.setVisibility(View.GONE); // começa escondida até chegarem dados
+
+        viewModel.getSummaryStats().observe(this, stats -> {
+            if (stats != null && stats.todayReports > 0) {
+                tvNovosHoje.setVisibility(View.VISIBLE);
+                tvNovosHoje.setText("• " + stats.todayReports + (stats.todayReports == 1 ? " novo hoje" : " novos hoje"));
+            } else {
+                tvNovosHoje.setVisibility(View.GONE);
+            }
+        });
+
 
         ImageButton btnLogout = findViewById(R.id.btnLogout);
         tab7Dias = findViewById(R.id.tab7Dias);
@@ -49,15 +64,22 @@ public class BackofficeActivity extends AppCompatActivity {
             finish();
         });
 
-        tab7Dias.setOnClickListener(v -> viewModel.setSelectedDays(7));
-        tab30Dias.setOnClickListener(v -> viewModel.setSelectedDays(30));
-        tabSemestre.setOnClickListener(v -> viewModel.setSelectedDays(180));
+        tab7Dias.setOnClickListener(v -> viewModel.setDays(7));
+        tab30Dias.setOnClickListener(v -> viewModel.setDays(30));
+        tabSemestre.setOnClickListener(v -> viewModel.setDays(180));
 
         // Observa o período: mantém o visual certo mesmo após rodar o ecrã
         viewModel.getSelectedDays().observe(this, days -> {
             atualizarEstiloTab(tab7Dias, days == 7);
             atualizarEstiloTab(tab30Dias, days == 30);
             atualizarEstiloTab(tabSemestre, days == 180);
+        });
+
+        // Mostra aviso caso ocorra algum erro de rede ou RPC
+        viewModel.getErrorMessage().observe(this, error -> {
+            if (error != null && !error.isEmpty()) {
+                Toast.makeText(this, error, Toast.LENGTH_SHORT).show();
+            }
         });
 
         bottomNav.setOnItemSelectedListener(item -> {

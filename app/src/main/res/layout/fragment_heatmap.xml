@@ -257,7 +257,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:text="Pólo das Engenharias (UBI)"
+                    android:text="—"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -266,7 +266,7 @@
                     android:id="@+id/tvTopStop1Pct"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="100%"
+                    android:text="0%"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -295,7 +295,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:text="Pólo I · Reitoria da UBI"
+                    android:text="—"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -304,7 +304,7 @@
                     android:id="@+id/tvTopStop2Pct"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="85%"
+                    android:text="0%"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -333,7 +333,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_weight="1"
-                    android:text="Praça do Município"
+                    android:text="—"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -342,7 +342,7 @@
                     android:id="@+id/tvTopStop3Pct"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="60%"
+                    android:text="0%"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -391,7 +391,7 @@
                 android:textColor="#64748B"
                 android:textSize="13sp" />
 
-            <!-- Seletor horizontal das paragens -->
+            <!-- Seletor horizontal das paragens (preenchido dinamicamente) -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -399,159 +399,98 @@
                 android:scrollbars="none">
 
                 <LinearLayout
+                    android:id="@+id/layoutStopChips"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@drawable/bg_chip_unselected"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="8dp"
-                        android:text="Estação CP"
-                        android:textColor="#0B2545"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_chip_unselected"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="8dp"
-                        android:text="Fórum Covilhã"
-                        android:textColor="#0B2545"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_chip_unselected"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="8dp"
-                        android:text="Praça do Município"
-                        android:textColor="#0B2545"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_chip_selected"
-                        android:paddingHorizontal="16dp"
-                        android:paddingVertical="8dp"
-                        android:text="Pólo das Engenharias"
-                        android:textColor="#FFFFFF"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:orientation="horizontal" />
             </HorizontalScrollView>
 
             <!-- Gráfico de 16 horas (7h às 22h) -->
             <LinearLayout
+                android:id="@+id/layoutHourlyBars"
                 android:layout_width="match_parent"
                 android:layout_height="135dp"
                 android:gravity="bottom"
                 android:orientation="horizontal">
 
-                <!-- 7h -->
+                <!-- 7h a 22h (16 colunas geridas pelo índice 0..15) -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="52dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FDE047" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="7" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 8h (selecionada - crítica) -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="15dp" android:layout_height="108dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#C83214" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="8" android:textColor="#0B2545" android:textSize="10sp" android:textStyle="bold" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="8" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 9h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="88dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#F97316" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="9" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 10h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="60dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FBBF24" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="10" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 11h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="40dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FEF08A" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="11" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 12h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="84dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#F97316" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="12" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 13h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="96dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#EA580C" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="13" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 14h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="82dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#F97316" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="14" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 15h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="42dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FEF08A" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="15" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 16h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="50dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FDE047" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="16" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 17h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="76dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FB923C" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="17" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 18h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="98dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#DC2626" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="18" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 19h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="78dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FB923C" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="19" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 20h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="48dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FDE047" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="20" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 21h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="36dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FEF08A" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="21" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- 22h -->
                 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="bottom|center_horizontal" android:orientation="vertical">
-                    <View android:layout_width="14dp" android:layout_height="32dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#FEF9C3" />
+                    <View android:layout_width="14dp" android:layout_height="8dp" android:background="@drawable/bg_trend_bar" android:backgroundTint="#E2E8F0" />
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="22" android:textColor="#64748B" android:textSize="10sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -581,7 +520,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
                     android:lineSpacingExtra="2dp"
-                    android:text="Pólo das Engenharias (UBI) · 8h: cerca de 36 reportes (nível crítico). Pico das entradas nos polos da UBI."
+                    android:text="Sem reportes registados para o filtro selecionado."
                     android:textColor="#334155"
                     android:textSize="13sp" />
             </LinearLayout>

@@ -1,4 +1,101 @@
 package pt.ubi.di.pdm.projetogrupopdm.frontoffice.wallet;
 
-public class RewardsAdapter {
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.button.MaterialButton;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import pt.ubi.di.pdm.projetogrupopdm.R;
+
+/** Cartões da loja de recompensas (layout item_fo_reward), em grelha de 2. */
+public class RewardsAdapter extends RecyclerView.Adapter<RewardsAdapter.VH> {
+
+    public static class Recompensa {
+        final String titulo;
+        final String subtitulo;
+        final int custo;
+        final int icone;
+
+        public Recompensa(String titulo, String subtitulo, int custo, int icone) {
+            this.titulo = titulo;
+            this.subtitulo = subtitulo;
+            this.custo = custo;
+            this.icone = icone;
+        }
+    }
+
+    public interface OnTrocarListener {
+        void onTrocar(Recompensa recompensa);
+    }
+
+    private final List<Recompensa> itens = new ArrayList<>();
+    private final OnTrocarListener listener;
+    private int saldo = 0;
+
+    public RewardsAdapter(List<Recompensa> itens, OnTrocarListener listener) {
+        this.itens.addAll(itens);
+        this.listener = listener;
+    }
+
+    /** Substitui a lista de recompensas (chamado quando o ViewModel muda). */
+    public void setItens(List<Recompensa> novas) {
+        itens.clear();
+        if (novas != null) itens.addAll(novas);
+        notifyDataSetChanged();
+    }
+
+    /** Atualiza o saldo para ativar/desativar os botões. */
+    public void setSaldo(int saldo) {
+        this.saldo = saldo;
+        notifyDataSetChanged();
+    }
+
+    @NonNull
+    @Override
+    public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_fo_reward, parent, false);
+        return new VH(v);
+    }
+
+    @Override
+    public void onBindViewHolder(@NonNull VH h, int position) {
+        Recompensa r = itens.get(position);
+        h.tvTitulo.setText(r.titulo);
+        h.tvSubtitulo.setText(r.subtitulo);
+        h.ivIcone.setImageResource(r.icone);
+        h.btnTrocar.setText(String.valueOf(r.custo));
+
+        boolean chega = saldo >= r.custo;
+        h.btnTrocar.setEnabled(chega);
+        h.btnTrocar.setAlpha(chega ? 1f : 0.4f);
+        h.btnTrocar.setOnClickListener(v -> listener.onTrocar(r));
+    }
+
+    @Override
+    public int getItemCount() {
+        return itens.size();
+    }
+
+    static class VH extends RecyclerView.ViewHolder {
+        final ImageView ivIcone;
+        final TextView tvTitulo, tvSubtitulo;
+        final MaterialButton btnTrocar;
+
+        VH(@NonNull View v) {
+            super(v);
+            ivIcone = v.findViewById(R.id.iv_reward_icon);
+            tvTitulo = v.findViewById(R.id.tv_reward_title);
+            tvSubtitulo = v.findViewById(R.id.tv_reward_subtitle);
+            btnTrocar = v.findViewById(R.id.btn_redeem);
+        }
+    }
 }

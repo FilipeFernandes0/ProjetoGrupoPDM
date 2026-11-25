@@ -50,7 +50,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="1 284"
+                    android:text="0"
                     android:textColor="#0B2545"
                     android:textSize="26sp"
                     android:textStyle="bold" />
@@ -60,8 +60,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="↗ +12% vs anterior"
-                    android:textColor="#DC2626"
+                    android:text="→ 0% vs anterior"
+                    android:textColor="#64748B"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -97,7 +97,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="4,2 min"
+                    android:text="0,0 min"
                     android:textColor="#0B2545"
                     android:textSize="26sp"
                     android:textStyle="bold" />
@@ -107,8 +107,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="↘ -0,6 min"
-                    android:textColor="#0A6B4F"
+                    android:text="→ 0,0 min"
+                    android:textColor="#64748B"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -152,7 +152,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="29%"
+                    android:text="0%"
                     android:textColor="#0B2545"
                     android:textSize="26sp"
                     android:textStyle="bold" />
@@ -162,8 +162,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="↗ +3 p.p."
-                    android:textColor="#0A6B4F"
+                    android:text="→ 0 p.p."
+                    android:textColor="#64748B"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -199,7 +199,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="3 420"
+                    android:text="0"
                     android:textColor="#0B2545"
                     android:textSize="26sp"
                     android:textStyle="bold" />
@@ -209,8 +209,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="↗ +18%"
-                    android:textColor="#0A6B4F"
+                    android:text="→ 0%"
+                    android:textColor="#64748B"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -274,7 +274,7 @@
                     android:id="@+id/tvCountAtraso"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="412"
+                    android:text="0"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -287,7 +287,7 @@
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="14dp"
                 android:max="100"
-                android:progress="100"
+                android:progress="0"
                 android:progressDrawable="@drawable/progress_pill_falha" />
 
             <!-- Item 2: Lotação esgotada -->
@@ -306,7 +306,7 @@
                     android:id="@+id/tvCountLotacao"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="356"
+                    android:text="0"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -319,7 +319,7 @@
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="14dp"
                 android:max="100"
-                android:progress="86"
+                android:progress="0"
                 android:progressDrawable="@drawable/progress_pill_falha" />
 
             <!-- Item 3: Insegurança -->
@@ -338,7 +338,7 @@
                     android:id="@+id/tvCountInseguranca"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="148"
+                    android:text="0"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -351,7 +351,7 @@
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="14dp"
                 android:max="100"
-                android:progress="36"
+                android:progress="0"
                 android:progressDrawable="@drawable/progress_pill_falha" />
 
             <!-- Item 4: Limpeza -->
@@ -370,7 +370,7 @@
                     android:id="@+id/tvCountLimpeza"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="214"
+                    android:text="0"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -383,7 +383,7 @@
                 android:layout_marginTop="6dp"
                 android:layout_marginBottom="14dp"
                 android:max="100"
-                android:progress="52"
+                android:progress="0"
                 android:progressDrawable="@drawable/progress_pill_elogio" />
 
             <!-- Item 5: Condução segura -->
@@ -402,7 +402,7 @@
                     android:id="@+id/tvCountElogio"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="154"
+                    android:text="0"
                     android:textColor="#0B2545"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -414,7 +414,7 @@
                 android:layout_height="11dp"
                 android:layout_marginTop="6dp"
                 android:max="100"
-                android:progress="37"
+                android:progress="0"
                 android:progressDrawable="@drawable/progress_pill_elogio" />
 
             <!-- Legenda inferior -->
@@ -505,7 +505,7 @@
                 android:layout_height="136dp"
                 android:orientation="horizontal">
 
-                <!-- Eixo Y (240 a 0) -->
+                <!-- Eixo Y dinâmico -->
                 <LinearLayout
                     android:layout_width="28dp"
                     android:layout_height="match_parent"
@@ -513,9 +513,10 @@
                     android:orientation="vertical">
 
                     <TextView
+                        android:id="@+id/tvYMax4"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="240"
+                        android:text="4"
                         android:textColor="#94A3B8"
                         android:textSize="10sp" />
 
@@ -525,9 +526,10 @@
                         android:layout_weight="1" />
 
                     <TextView
+                        android:id="@+id/tvYMax3"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="180"
+                        android:text="3"
                         android:textColor="#94A3B8"
                         android:textSize="10sp" />
 
@@ -537,9 +539,10 @@
                         android:layout_weight="1" />
 
                     <TextView
+                        android:id="@+id/tvYMax2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="120"
+                        android:text="2"
                         android:textColor="#94A3B8"
                         android:textSize="10sp" />
 
@@ -549,9 +552,10 @@
                         android:layout_weight="1" />
 
                     <TextView
+                        android:id="@+id/tvYMax1"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="60"
+                        android:text="1"
                         android:textColor="#94A3B8"
                         android:textSize="10sp" />
 
@@ -568,7 +572,7 @@
                         android:textSize="10sp" />
                 </LinearLayout>
 
-                <!-- Linhas tracejadas + Gráfico vetorial -->
+                <!-- Linhas tracejadas + Gráfico dinâmico -->
                 <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
@@ -627,85 +631,29 @@
                             android:background="#E2E8F0" />
                     </LinearLayout>
 
-                    <ImageView
+                    <pt.ubi.di.pdm.projetogrupopdm.backoffice.summary.TrendChartView
+                        android:id="@+id/trendChartView"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:contentDescription="Gráfico de tendência"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/chart_tendencias_lines" />
+                        android:layout_height="match_parent" />
                 </FrameLayout>
             </LinearLayout>
 
-            <!-- Eixo X (Dias da semana) -->
+            <!-- Eixo X dinâmico -->
             <LinearLayout
+                android:id="@+id/layoutTrendXAxis"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="36dp"
                 android:layout_marginTop="6dp"
                 android:orientation="horizontal">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Seg"
-                    android:textColor="#64748B"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Ter"
-                    android:textColor="#64748B"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Qua"
-                    android:textColor="#64748B"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Qui"
-                    android:textColor="#64748B"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Sex"
-                    android:textColor="#64748B"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Sáb"
-                    android:textColor="#64748B"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Dom"
-                    android:textColor="#64748B"
-                    android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Seg" android:textColor="#64748B" android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Ter" android:textColor="#64748B" android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Qua" android:textColor="#64748B" android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Qui" android:textColor="#64748B" android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Sex" android:textColor="#64748B" android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Sáb" android:textColor="#64748B" android:textSize="11sp" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Dom" android:textColor="#64748B" android:textSize="11sp" />
             </LinearLayout>
 
             <!-- Legenda inferior -->

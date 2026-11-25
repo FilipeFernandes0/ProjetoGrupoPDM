@@ -10,7 +10,6 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
@@ -51,17 +50,10 @@ public class ArrivalsAdapter extends RecyclerView.Adapter<ArrivalsAdapter.VH> {
         }
     }
 
-    private final List<Chegada> itens = new ArrayList<>();
+    private final List<Chegada> itens;
 
     public ArrivalsAdapter(List<Chegada> itens) {
-        this.itens.addAll(itens);
-    }
-
-    /** Substitui a lista (chamado quando o ViewModel muda). */
-    public void setItens(List<Chegada> novas) {
-        itens.clear();
-        if (novas != null) itens.addAll(novas);
-        notifyDataSetChanged();
+        this.itens = itens;
     }
 
     @NonNull

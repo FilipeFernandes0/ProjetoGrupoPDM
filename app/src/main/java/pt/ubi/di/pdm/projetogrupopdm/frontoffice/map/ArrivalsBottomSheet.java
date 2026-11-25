@@ -7,16 +7,16 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import java.util.ArrayList;
+import java.util.List;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
 
-/** Mockup 02 · Chegadas estimadas. Dados vindos do MapViewModel. */
+/** Mockup 02 · Chegadas estimadas. */
 public class ArrivalsBottomSheet extends BottomSheetDialogFragment {
 
     @Override
@@ -28,18 +28,25 @@ public class ArrivalsBottomSheet extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        MapViewModel viewModel = new ViewModelProvider(requireActivity()).get(MapViewModel.class);
 
         view.findViewById(R.id.btn_close).setOnClickListener(v -> dismiss());
 
-        ArrivalsAdapter adapter = new ArrivalsAdapter(new ArrayList<>());
         RecyclerView rv = view.findViewById(R.id.rv_arrivals);
-        rv.setAdapter(adapter);
+        rv.setAdapter(new ArrivalsAdapter(dadosDemo()));
+    }
 
-        View aviso = view.findViewById(R.id.layout_delay_notice);
-
-        viewModel.getChegadas().observe(getViewLifecycleOwner(), adapter::setItens);
-        viewModel.getHaAtraso().observe(getViewLifecycleOwner(), atraso ->
-                aviso.setVisibility(atraso ? View.VISIBLE : View.GONE));
+    /**
+     * Dados de demonstração.
+     * TODO: substituir pelos tempos vindos do MapRepository / Supabase.
+     */
+    private List<ArrivalsAdapter.Chegada> dadosDemo() {
+        List<ArrivalsAdapter.Chegada> lista = new ArrayList<>();
+        lista.add(ArrivalsAdapter.Chegada.passou("Estação CP Covilhã"));
+        lista.add(ArrivalsAdapter.Chegada.passou("Serra Shopping"));
+        lista.add(new ArrivalsAdapter.Chegada("Praça do Município", "17:34", "17:34", "A chegar"));
+        lista.add(new ArrivalsAdapter.Chegada("Pólo I · Reitoria da UBI", "17:37", "17:37", "5 min"));
+        lista.add(new ArrivalsAdapter.Chegada("Faculdade de Engenharia (UBI)", "17:40", "17:44", "12 min"));
+        lista.add(new ArrivalsAdapter.Chegada("Pólo III · Ciências da Saúde", "17:43", "17:47", "15 min"));
+        return lista;
     }
 }

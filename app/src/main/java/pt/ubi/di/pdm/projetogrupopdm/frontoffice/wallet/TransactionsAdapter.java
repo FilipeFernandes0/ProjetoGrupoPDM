@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
@@ -32,17 +31,10 @@ public class TransactionsAdapter extends RecyclerView.Adapter<TransactionsAdapte
         }
     }
 
-    private final List<Movimento> itens = new ArrayList<>();
+    private final List<Movimento> itens;
 
     public TransactionsAdapter(List<Movimento> itens) {
-        this.itens.addAll(itens);
-    }
-
-    /** Substitui a lista de movimentos (chamado quando o ViewModel muda). */
-    public void setItens(List<Movimento> novos) {
-        itens.clear();
-        if (novos != null) itens.addAll(novos);
-        notifyDataSetChanged();
+        this.itens = itens;
     }
 
     @NonNull

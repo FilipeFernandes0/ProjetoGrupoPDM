@@ -11,7 +11,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
@@ -37,20 +36,13 @@ public class RewardsAdapter extends RecyclerView.Adapter<RewardsAdapter.VH> {
         void onTrocar(Recompensa recompensa);
     }
 
-    private final List<Recompensa> itens = new ArrayList<>();
+    private final List<Recompensa> itens;
     private final OnTrocarListener listener;
     private int saldo = 0;
 
     public RewardsAdapter(List<Recompensa> itens, OnTrocarListener listener) {
-        this.itens.addAll(itens);
+        this.itens = itens;
         this.listener = listener;
-    }
-
-    /** Substitui a lista de recompensas (chamado quando o ViewModel muda). */
-    public void setItens(List<Recompensa> novas) {
-        itens.clear();
-        if (novas != null) itens.addAll(novas);
-        notifyDataSetChanged();
     }
 
     /** Atualiza o saldo para ativar/desativar os botões. */

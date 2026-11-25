@@ -85,6 +85,7 @@
         android:insetBottom="0dp"
         android:text="@string/fo_close"
         android:textAllCaps="false"
+        android:textColor="@color/fo_surface"
         android:textStyle="bold"
         app:backgroundTint="@color/fo_navy"
         app:cornerRadius="14dp" />

@@ -1,6 +1,200 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Mockup 03 · Detalhe de um alerta (abre ao tocar num marcador do mapa) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingBottom="28dp">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- Cor e ícone mudam conforme o tipo: setBackgroundTintList / setImageResource em Java -->
+        <ImageView
+            android:id="@+id/iv_type_icon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_fo_icon_type"
+            android:backgroundTint="@color/fo_type_lotacao"
+            android:contentDescription="@null"
+            android:padding="12dp"
+            android:src="@drawable/ic_fo_users"
+            app:tint="@color/fo_surface" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_type_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/fo_type_lotacao"
+                android:textColor="@color/fo_text"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tv_location"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Pólo I · Reitoria da UBI · há 7 min"
+                android:textColor="@color/fo_text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:lineSpacingExtra="3dp"
+        android:text="Autocarro cheio à saída da Reitoria. Várias pessoas ficaram na paragem."
+        android:textColor="@color/fo_text_body"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_author_initials"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:background="@drawable/bg_fo_circle_navy"
+            android:gravity="center"
+            android:text="JP"
+            android:textColor="@color/fo_surface"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_author"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="João P."
+            android:textColor="@color/fo_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_confirmations"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="· 8 confirmações"
+            android:textColor="@color/fo_text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Mostrar ESTE quando o alerta está verificado... -->
+    <TextView
+        android:id="@+id/tv_verified"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_fo_pill_emerald"
+        android:drawableStart="@drawable/ic_fo_badge"
+        android:drawablePadding="6dp"
+        android:drawableTint="@color/fo_emerald_dark"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp"
+        android:text="@string/fo_verified"
+        android:textColor="@color/fo_emerald_dark"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- ...ou ESTE quando ainda faltam confirmações (o outro fica GONE) -->
+    <LinearLayout
+        android:id="@+id/layout_verify_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tv_verify_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/fo_verify_hint"
+            android:textColor="@color/fo_text_secondary"
+            android:textSize="12sp" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progress_verify"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:max="5"
+            android:progress="3"
+            app:indicatorColor="@color/fo_emerald"
+            app:trackColor="@color/fo_border"
+            app:trackCornerRadius="3dp"
+            app:trackThickness="6dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_confirm"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/fo_btn_confirm"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            app:backgroundTint="@color/fo_emerald_dark"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_fo_thumbs"
+            app:iconGravity="textStart"
+            app:iconSize="16dp"
+            app:iconTint="@color/fo_surface" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_dismiss"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/fo_btn_dismiss"
+            android:textAllCaps="false"
+            android:textColor="@color/fo_text"
+            android:textStyle="bold"
+            app:backgroundTint="@color/fo_border"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_fo_close"
+            app:iconGravity="textStart"
+            app:iconSize="16dp"
+            app:iconTint="@color/fo_text" />
+    </LinearLayout>
+
+</LinearLayout>

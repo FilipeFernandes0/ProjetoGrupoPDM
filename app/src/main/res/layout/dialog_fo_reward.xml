@@ -1,6 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Mockup 06 · Recompensa ativada (RewardDialogFragment) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content"
+    android:background="@color/fo_surface"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="24dp">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <ImageView
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:background="@drawable/bg_fo_circle_soft"
+        android:contentDescription="@null"
+        android:padding="14dp"
+        android:src="@drawable/ic_fo_check"
+        app:tint="@color/fo_emerald_dark" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/fo_reward_activated"
+        android:textColor="@color/fo_text"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tv_reward_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="Bilhete grátis · Linha UBI"
+        android:textColor="@color/fo_text_secondary"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tv_reward_code"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_fo_code"
+        android:fontFamily="monospace"
+        android:letterSpacing="0.15"
+        android:paddingHorizontal="22dp"
+        android:paddingVertical="10dp"
+        android:text="UT-7K2QX"
+        android:textColor="@color/fo_text"
+        android:textIsSelectable="true"
+        android:textSize="24sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/fo_balance_after"
+            android:textColor="@color/fo_text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_balance_after"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="950 U-Points"
+            android:textColor="@color/fo_emerald_dark"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_close_reward"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="16dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="@string/fo_close"
+        android:textAllCaps="false"
+        android:textStyle="bold"
+        app:backgroundTint="@color/fo_navy"
+        app:cornerRadius="14dp" />
+
+</LinearLayout>

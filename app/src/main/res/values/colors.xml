@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Cores do frontoffice (app do cidadão), iguais aos mockups -->
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="fo_navy">#0B2547</color>
+    <color name="fo_navy_dark">#071A33</color>
+    <color name="fo_navy_light">#1B4580</color>
+    <color name="fo_emerald">#10B981</color>
+    <color name="fo_emerald_dark">#047857</color>
+    <color name="fo_emerald_light">#34D399</color>
+    <color name="fo_emerald_soft">#6EE7B7</color>
+    <color name="fo_emerald_bg">#ECFDF5</color>
+    <color name="fo_emerald_border">#D1FAE5</color>
+    <color name="fo_text">#0B2547</color>
+    <color name="fo_text_body">#334155</color>
+    <color name="fo_text_secondary">#64748B</color>
+    <color name="fo_text_on_dark">#CBD5E1</color>
+    <color name="fo_border">#E2E8F0</color>
+    <color name="fo_bg">#F8FAFC</color>
+    <color name="fo_surface">#FFFFFF</color>
+    <color name="fo_white_15">#26FFFFFF</color>
+    <color name="fo_map_placeholder">#E8F1EC</color>
+    <color name="fo_amber_bg">#FFFBEB</color>
+    <color name="fo_amber_text">#92400E</color>
+    <!-- Cores dos tipos de reporte -->
+    <color name="fo_type_atraso">#D97706</color>
+    <color name="fo_type_lotacao">#DC2626</color>
+    <color name="fo_type_inseguranca">#7C3AED</color>
+    <color name="fo_type_limpeza">#059669</color>
+    <color name="fo_type_conducao">#0284C7</color>
 </resources>

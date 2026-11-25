@@ -1,10 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Moldura da app do cidadão: os fragments trocam no contentor; a barra inferior fica fixa -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/fo_bg"
+    android:orientation="vertical"
     tools:context=".frontoffice.FrontofficeActivity">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/fo_fragment_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/fo_bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/fo_surface"
+        app:itemActiveIndicatorStyle="@style/BackofficeNavIndicator"
+        app:itemIconTint="@color/selector_fo_nav"
+        app:itemTextColor="@color/selector_fo_nav"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_frontoffice_bottom" />
+
+</LinearLayout>

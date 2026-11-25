@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Textos do frontoffice (app do cidadão) -->
+<resources>
+    <string name="fo_nav_map">Mapa</string>
+    <string name="fo_nav_wallet">Carteira</string>
+    <string name="fo_points_unit">U-Points</string>
+    <string name="fo_points_sample">1 250</string>
+    <string name="fo_points_to_next">faltam 250 p/ Embaixador</string>
+    <string name="fo_live_line">Linha UBI · em tempo real</string>
+    <string name="fo_btn_times">Tempos</string>
+    <string name="fo_quick_report_title">Reporte rápido · 1 clique</string>
+    <string name="fo_current_stop">Praça do Município</string>
+    <string name="fo_type_atraso">Atraso</string>
+    <string name="fo_type_lotacao">Lotação esgotada</string>
+    <string name="fo_type_inseguranca">Insegurança</string>
+    <string name="fo_type_limpeza">Limpeza</string>
+    <string name="fo_type_conducao">Condução segura</string>
+    <string name="fo_kind_problem">Problema</string>
+    <string name="fo_kind_praise">Elogio</string>
+    <string name="fo_kind_report">REPORTE</string>
+    <string name="fo_btn_quick_report">Reporte rápido</string>
+    <string name="fo_map_placeholder">Mapa (Google Maps / osmdroid)</string>
+    <string name="fo_arrivals_line">LINHA UBI</string>
+    <string name="fo_arrivals_title">Chegadas estimadas</string>
+    <string name="fo_close">Fechar</string>
+    <string name="fo_delay_notice">A comunidade confirmou +4 min de atraso. Os tempos já refletem a realidade, não o horário teórico.</string>
+    <string name="fo_arrival_passed">Já passou</string>
+    <string name="fo_arrival_arriving">A chegar</string>
+    <string name="fo_verified">Verificado pela Comunidade</string>
+    <string name="fo_btn_confirm">Confirmo (+5)</string>
+    <string name="fo_btn_dismiss">Já não existe</string>
+    <string name="fo_verify_hint">Faltam 2 confirmações para ficar Verificado.</string>
+    <string name="fo_context_title">Contexto associado automaticamente</string>
+    <string name="fo_context_route">Rota: Linha UBI (autocarro verde)</string>
+    <string name="fo_context_stop">Paragem atual: Praça do Município</string>
+    <string name="fo_note_hint">Nota (opcional)</string>
+    <string name="fo_btn_send_report">Enviar · +10 U-Points</string>
+    <string name="fo_wallet_label">A TUA CARTEIRA</string>
+    <string name="fo_level_name">Nível Explorador da Serra</string>
+    <string name="fo_level_next">250 p/ Embaixador</string>
+    <string name="fo_survey_label">INQUÉRITO FLASH · +50 U-POINTS</string>
+    <string name="fo_survey_location">Estás perto da paragem Pólo III · Ciências da Saúde</string>
+    <string name="fo_survey_question">Sentes-te seguro(a) nesta paragem à noite?</string>
+    <string name="fo_survey_1">Muito seguro</string>
+    <string name="fo_survey_2">Seguro</string>
+    <string name="fo_survey_3">Neutro</string>
+    <string name="fo_survey_4">Inseguro</string>
+    <string name="fo_survey_5">Muito inseguro</string>
+    <string name="fo_btn_answer">Responder</string>
+    <string name="fo_store_title">Loja de recompensas</string>
+    <string name="fo_store_subtitle">Troca imediata</string>
+    <string name="fo_moves_title">Movimentos</string>
+    <string name="fo_reward_activated">Recompensa ativada!</string>
+    <string name="fo_balance_after">Saldo depois</string>
+    <!-- Mensagens e textos usados no Java -->
+    <string name="fo_toast_report_sent">Reporte enviado · +10 U-Points</string>
+    <string name="fo_toast_choose_option">Escolhe uma opção primeiro</string>
+    <string name="fo_toast_survey_done">Obrigado! +50 U-Points</string>
+    <string name="fo_toast_no_points">Não tens pontos suficientes</string>
+    <string name="fo_survey_answered">Respondido</string>
+    <string name="fo_tx_survey">Inquérito Flash respondido</string>
+    <string name="fo_tx_now">agora</string>
+    <string name="fo_level_missing">%1$s p/ Embaixador</string>
+    <string name="fo_level_reached">Nível Embaixador!</string>
+    <string name="fo_points_with_unit">%1$s U-Points</string>
+    <!-- Motivos do Inquérito Flash -->
+    <string name="fo_reason_light">Pouca iluminação</string>
+    <string name="fo_reason_people">Poucas pessoas</string>
+    <string name="fo_reason_wait">Longa espera</string>
+    <string name="fo_reason_isolated">Zona isolada</string>
+    <string name="fo_reason_other">Outra</string>
+    <string name="fo_reason_other_hint">Conta-nos o que se passa</string>
+    <string name="fo_optional">Opcional</string>
+    <!-- Mapa e alertas (usados pelo MapViewModel e pelas folhas) -->
+    <string name="fo_points_missing">faltam %1$s p/ Embaixador</string>
+    <string name="fo_context_stop_format">Paragem atual: %1$s</string>
+    <string name="fo_location_ago">%1$s · %2$s</string>
+    <string name="fo_confirmations">· %1$d confirmações</string>
+    <string name="fo_verify_missing">Faltam %1$d confirmações para ficar Verificado.</string>
+    <string name="fo_confirmed">Confirmado</string>
+    <string name="fo_you">Tu</string>
+    <string name="fo_report_default_text">Ocorrência comunicada na Linha UBI.</string>
+    <string name="fo_tx_report">Reporte enviado: %1$s</string>
+    <string name="fo_tx_confirm">Confirmaste: %1$s</string>
+    <string name="fo_toast_confirmed">+5 U-Points · obrigado por confirmar</string>
+    <string name="fo_toast_resolved">Alerta marcado como resolvido</string>
+</resources>

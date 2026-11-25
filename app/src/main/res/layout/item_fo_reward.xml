@@ -1,6 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Um cartão da loja de recompensas (usado pelo RewardsAdapter) -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    app:cardBackgroundColor="@color/fo_surface"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeColor="@color/fo_border"
+    app:strokeWidth="1dp">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <ImageView
+            android:id="@+id/iv_reward_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_fo_icon_square"
+            android:contentDescription="@null"
+            android:padding="10dp"
+            android:src="@drawable/ic_fo_ticket"
+            app:tint="@color/fo_emerald_dark" />
+
+        <TextView
+            android:id="@+id/tv_reward_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:minLines="2"
+            android:text="Bilhete grátis · Linha UBI"
+            android:textColor="@color/fo_text"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_reward_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Válido 30 dias"
+            android:textColor="@color/fo_text_secondary"
+            android:textSize="11sp" />
+
+        <!-- Texto = custo em pontos. Desativar (setEnabled(false)) se o saldo não chegar -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_redeem"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_marginTop="10dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="300"
+            android:textAllCaps="false"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="@color/fo_navy"
+            app:cornerRadius="10dp"
+            app:icon="@drawable/ic_fo_coins"
+            app:iconGravity="textStart"
+            app:iconSize="14dp"
+            app:iconTint="@color/fo_surface" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

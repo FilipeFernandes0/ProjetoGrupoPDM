@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.Random;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
+import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
 
 /** Mockup 05 · Carteira: saldo, Inquérito Flash, loja e movimentos. */
 public class WalletFragment extends Fragment {
@@ -32,7 +33,9 @@ public class WalletFragment extends Fragment {
     private static final int PONTOS_PROXIMO_NIVEL = 1500;
 
     // TODO: o saldo e as listas devem vir do WalletRepository / Supabase.
-    private int saldo = 1250;
+    private int saldo;          // vem da conta: uma conta nova começa com 0
+    private SessionManager sessao;
+    private View tvSemMovimentos;
     private int opcaoEscolhida = -1;
 
     private TextView tvSaldo;
@@ -59,6 +62,9 @@ public class WalletFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+
+        sessao = new SessionManager(requireContext());
+        saldo = sessao.getPoints();
 
         tvSaldo = view.findViewById(R.id.tv_wallet_points);
         progressNivel = view.findViewById(R.id.progress_level);
@@ -159,9 +165,8 @@ public class WalletFragment extends Fragment {
 
     // ---------- Movimentos ----------
     private void configurarMovimentos(View view) {
-        movimentos.add(new TransactionsAdapter.Movimento("Reporte confirmado: Atraso", "ontem", 10));
-        movimentos.add(new TransactionsAdapter.Movimento("Bilhete grátis · Linha UBI", "há 3 dias", -300));
-        movimentos.add(new TransactionsAdapter.Movimento("Inquérito Flash respondido", "há 5 dias", 50));
+        // TODO: ir buscar os movimentos da conta ao Supabase. Conta nova = lista vazia.
+        tvSemMovimentos = view.findViewById(R.id.tv_moves_empty);
 
         transactionsAdapter = new TransactionsAdapter(movimentos);
         RecyclerView rv = view.findViewById(R.id.rv_transactions);
@@ -173,6 +178,7 @@ public class WalletFragment extends Fragment {
         saldo += pontos;
         movimentos.add(0, new TransactionsAdapter.Movimento(descricao, getString(R.string.fo_tx_now), pontos));
         transactionsAdapter.notifyItemInserted(0);
+        sessao.savePoints(saldo);
         atualizarSaldo();
     }
 
@@ -184,6 +190,7 @@ public class WalletFragment extends Fragment {
                 ? getString(R.string.fo_level_missing, formatar(falta))
                 : getString(R.string.fo_level_reached));
         rewardsAdapter.setSaldo(saldo);
+        tvSemMovimentos.setVisibility(movimentos.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private String formatar(int valor) {

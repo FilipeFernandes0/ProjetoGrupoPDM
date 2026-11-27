@@ -73,6 +73,7 @@ public class AuthRepository {
                     String userId = response.body().getUser().getId();
 
                     sessionManager.saveToken(token, userId);
+                    sessionManager.saveEmail(email);
 
                     fetchUserProfile(userId, callback);
                 } else if (response.code() == 400) {
@@ -96,6 +97,7 @@ public class AuthRepository {
                 if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
                     User user = response.body().get(0);
                     sessionManager.saveRole(user.getRole());
+                    sessionManager.saveProfile(user.getNome(), user.getEmail(), user.getUPoints());
                     callback.onSuccess(user);
                 } else {
                     sessionManager.clearSession();

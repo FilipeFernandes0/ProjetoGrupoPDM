@@ -3,10 +3,11 @@
 <resources>
     <string name="fo_nav_map">Mapa</string>
     <string name="fo_nav_wallet">Carteira</string>
+    <string name="fo_nav_stops">Paragens</string>
+    <string name="fo_nav_profile">Perfil</string>
     <string name="fo_points_unit">U-Points</string>
-    <string name="fo_points_sample">1 250</string>
-    <string name="fo_points_to_next">faltam 250 p/ Embaixador</string>
-    <string name="fo_live_line">Linha UBI · em tempo real</string>
+    <string name="fo_points_sample">0</string>
+    <string name="fo_points_to_next">faltam 1 500 p/ Embaixador</string>
     <string name="fo_btn_times">Tempos</string>
     <string name="fo_quick_report_title">Reporte rápido · 1 clique</string>
     <string name="fo_current_stop">Praça do Município</string>
@@ -37,7 +38,7 @@
     <string name="fo_btn_send_report">Enviar · +10 U-Points</string>
     <string name="fo_wallet_label">A TUA CARTEIRA</string>
     <string name="fo_level_name">Nível Explorador da Serra</string>
-    <string name="fo_level_next">250 p/ Embaixador</string>
+    <string name="fo_level_next">1 500 p/ Embaixador</string>
     <string name="fo_survey_label">INQUÉRITO FLASH · +50 U-POINTS</string>
     <string name="fo_survey_location">Estás perto da paragem Pólo III · Ciências da Saúde</string>
     <string name="fo_survey_question">Sentes-te seguro(a) nesta paragem à noite?</string>
@@ -84,4 +85,27 @@
     <string name="fo_tx_confirm">Confirmaste: %1$s</string>
     <string name="fo_toast_confirmed">+5 U-Points · obrigado por confirmar</string>
     <string name="fo_toast_resolved">Alerta marcado como resolvido</string>
+    <!-- Terminar sessão -->
+    <string name="fo_logout">Terminar sessão</string>
+    <string name="fo_logout_title">Terminar sessão?</string>
+    <string name="fo_logout_message">Vais voltar ao ecrã de entrada. Os teus U-Points ficam guardados na tua conta.</string>
+    <string name="fo_cancel">Cancelar</string>
+    <!-- Paragens e transportes -->
+    <string name="fo_stops_title">Paragens e transportes</string>
+    <string name="fo_stops_subtitle">Toca numa paragem para ver os próximos autocarros</string>
+    <string name="fo_transports_title">Transportes</string>
+    <string name="fo_line_ubi_name">Linha UBI</string>
+    <string name="fo_line_ubi_route">Autocarro verde · Estação CP ↔ Pólo III</string>
+    <string name="fo_line_active">Ativa</string>
+    <string name="fo_stops_list_title">Paragens</string>
+    <string name="fo_stops_search_hint">Procurar paragem</string>
+    <string name="fo_stops_empty">Nenhuma paragem com esse nome</string>
+    <!-- Perfil -->
+    <string name="fo_profile_no_name">Utilizador</string>
+    <string name="fo_moves_empty">Ainda não tens movimentos. Responde a inquéritos e faz reportes para ganhar U-Points!</string>
+    <string name="fo_profile_reports">Reportes</string>
+    <string name="fo_profile_surveys">Inquéritos</string>
+    <string name="fo_profile_prefs">Preferências</string>
+    <string name="fo_profile_location">Partilhar localização</string>
+    <string name="fo_profile_notifications">Avisos de atrasos</string>
 </resources>

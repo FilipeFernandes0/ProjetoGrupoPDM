@@ -8,6 +8,9 @@ public class SessionManager {
     private static final String KEY_TOKEN = "access_token";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_ROLE = "user_role";
+    private static final String KEY_NOME = "user_nome";
+    private static final String KEY_EMAIL = "user_email";
+    private static final String KEY_POINTS = "user_points";
 
     private final SharedPreferences prefs;
 
@@ -27,6 +30,34 @@ public class SessionManager {
         prefs.edit()
                 .putString(KEY_ROLE, role)
                 .apply();
+    }
+
+    public void saveEmail(String email) {
+        prefs.edit().putString(KEY_EMAIL, email).apply();
+    }
+
+    /** Dados do perfil (tabela users) para mostrar no Perfil, Mapa e Carteira. */
+    public void saveProfile(String nome, String email, int points) {
+        SharedPreferences.Editor e = prefs.edit().putString(KEY_NOME, nome).putInt(KEY_POINTS, points);
+        if (email != null) e.putString(KEY_EMAIL, email);
+        e.apply();
+    }
+
+    public void savePoints(int points) {
+        prefs.edit().putInt(KEY_POINTS, points).apply();
+    }
+
+    public String getNome() {
+        return prefs.getString(KEY_NOME, null);
+    }
+
+    public String getEmail() {
+        return prefs.getString(KEY_EMAIL, null);
+    }
+
+    /** Uma conta nova começa com 0 U-Points. */
+    public int getPoints() {
+        return prefs.getInt(KEY_POINTS, 0);
     }
 
     public String getToken() {

@@ -22,7 +22,7 @@
             android:background="@drawable/bg_fo_wallet_header"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="28dp"
+            android:paddingTop="40dp"
             android:paddingBottom="26dp">
 
             <TextView
@@ -67,7 +67,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:max="1500"
-                android:progress="1250"
+                android:progress="0"
                 app:indicatorColor="@color/fo_emerald_light"
                 app:trackColor="@color/fo_white_15"
                 app:trackCornerRadius="5dp"
@@ -104,12 +104,48 @@
             android:orientation="vertical"
             android:paddingHorizontal="16dp">
 
+            <!-- LOJA DE RECOMPENSAS (grelha 2 colunas) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/fo_store_title"
+                    android:textColor="@color/fo_text"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/fo_store_subtitle"
+                    android:textColor="@color/fo_text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_rewards"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:nestedScrollingEnabled="false"
+                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
+                app:spanCount="2"
+                tools:itemCount="4"
+                tools:listitem="@layout/item_fo_reward" />
+
             <!-- INQUÉRITO FLASH -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_survey"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="20dp"
                 app:cardBackgroundColor="@color/fo_surface"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="0dp"
@@ -475,42 +511,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- LOJA DE RECOMPENSAS (grelha 2 colunas) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/fo_store_title"
-                    android:textColor="@color/fo_text"
-                    android:textSize="17sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/fo_store_subtitle"
-                    android:textColor="@color/fo_text_secondary"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_rewards"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:nestedScrollingEnabled="false"
-                app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-                app:spanCount="2"
-                tools:itemCount="4"
-                tools:listitem="@layout/item_fo_reward" />
-
             <!-- MOVIMENTOS -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -548,6 +548,17 @@
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                     tools:itemCount="3"
                     tools:listitem="@layout/item_fo_transaction" />
+
+                <TextView
+                    android:id="@+id/tv_moves_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="18dp"
+                    android:text="@string/fo_moves_empty"
+                    android:textColor="@color/fo_text_secondary"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </LinearLayout>

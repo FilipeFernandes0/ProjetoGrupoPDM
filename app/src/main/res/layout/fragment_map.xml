@@ -23,7 +23,7 @@
             android:textColor="@color/fo_text_secondary" />
     </FrameLayout>
 
-    <!-- 2) TOPO: saldo + linha em tempo real + botão Tempos -->
+    <!-- 2) TOPO: saldo (compacto) + terminar sessão; por baixo, o botão Tempos -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -31,134 +31,121 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/card_points"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clickable="true"
-            android:focusable="true"
-            app:cardBackgroundColor="@color/fo_navy"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="6dp"
-            app:strokeWidth="0dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_points"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="12dp">
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/fo_navy"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
 
-                    <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
-                        android:background="@drawable/bg_fo_circle"
-                        android:contentDescription="@null"
-                        android:padding="6dp"
-                        android:src="@drawable/ic_fo_coins"
-                        app:tint="@color/fo_navy_dark" />
-
-                    <TextView
-                        android:id="@+id/tv_points"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="@string/fo_points_sample"
-                        android:textColor="@color/fo_surface"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:text="@string/fo_points_unit"
-                        android:textColor="@color/fo_emerald_soft"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:background="@drawable/bg_fo_circle"
+                            android:contentDescription="@null"
+                            android:padding="4dp"
+                            android:src="@drawable/ic_fo_coins"
+                            app:tint="@color/fo_navy_dark" />
 
-                    <TextView
-                        android:id="@+id/tv_points_next"
-                        android:layout_width="wrap_content"
+                        <TextView
+                            android:id="@+id/tv_points"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/fo_points_sample"
+                            android:textColor="@color/fo_surface"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:text="@string/fo_points_unit"
+                            android:textColor="@color/fo_emerald_soft"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_points_next"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/fo_points_to_next"
+                            android:textColor="@color/fo_text_on_dark"
+                            android:textSize="10sp" />
+                    </LinearLayout>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progress_points"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/fo_points_to_next"
-                        android:textColor="@color/fo_text_on_dark"
-                        android:textSize="11sp" />
+                        android:layout_marginTop="6dp"
+                        android:max="1500"
+                        android:progress="0"
+                        app:indicatorColor="@color/fo_emerald_light"
+                        app:trackColor="@color/fo_white_15"
+                        app:trackCornerRadius="2dp"
+                        app:trackThickness="4dp" />
                 </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                <com.google.android.material.progressindicator.LinearProgressIndicator
-                    android:id="@+id/progress_points"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:max="1500"
-                    android:progress="1250"
-                    app:indicatorColor="@color/fo_emerald_light"
-                    app:trackColor="@color/fo_white_15"
-                    app:trackCornerRadius="3dp"
-                    app:trackThickness="6dp" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_fo_pill_white"
-                android:elevation="2dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="6dp">
-
-                <View
-                    android:layout_width="7dp"
-                    android:layout_height="7dp"
-                    android:background="@drawable/bg_fo_live_dot" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:text="@string/fo_live_line"
-                    android:textColor="@color/fo_emerald_dark"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="0dp"
-                android:layout_weight="1" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_times"
-                android:layout_width="wrap_content"
+            <!-- Terminar sessão -->
+            <ImageButton
+                android:id="@+id/btn_logout"
+                android:layout_width="44dp"
                 android:layout_height="44dp"
-                android:insetTop="0dp"
-                android:insetBottom="0dp"
-                android:text="@string/fo_btn_times"
-                android:textAllCaps="false"
-                android:textStyle="bold"
-                app:backgroundTint="@color/fo_emerald_dark"
-                app:cornerRadius="16dp"
-                app:icon="@drawable/ic_fo_clock"
-                app:iconSize="16dp"
-                app:iconTint="@color/fo_surface" />
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_fo_pill_white"
+                android:contentDescription="@string/fo_logout"
+                android:elevation="4dp"
+                android:padding="11dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_logout"
+                app:tint="@color/fo_navy" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_times"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_gravity="end"
+            android:layout_marginTop="8dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/fo_btn_times"
+            android:textAllCaps="false"
+            android:textColor="@color/fo_surface"
+            android:textStyle="bold"
+            app:backgroundTint="@color/fo_emerald_dark"
+            app:cornerRadius="16dp"
+            app:icon="@drawable/ic_fo_clock"
+            app:iconSize="16dp"
+            app:iconTint="@color/fo_surface" />
     </LinearLayout>
 
     <!-- 3) BOTÃO REDONDO de reporte rápido -->
@@ -168,7 +155,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_marginEnd="16dp"
-        android:layout_marginBottom="180dp"
+        android:layout_marginBottom="16dp"
         android:contentDescription="@string/fo_btn_quick_report"
         android:src="@drawable/ic_fo_zap"
         app:backgroundTint="@color/fo_navy"

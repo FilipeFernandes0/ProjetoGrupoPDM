@@ -5,7 +5,15 @@
         android:icon="@drawable/ic_fo_map"
         android:title="@string/fo_nav_map" />
     <item
+        android:id="@+id/nav_fo_stops"
+        android:icon="@drawable/ic_fo_bus"
+        android:title="@string/fo_nav_stops" />
+    <item
         android:id="@+id/nav_fo_wallet"
         android:icon="@drawable/ic_fo_wallet"
         android:title="@string/fo_nav_wallet" />
+    <item
+        android:id="@+id/nav_fo_profile"
+        android:icon="@drawable/ic_fo_user"
+        android:title="@string/fo_nav_profile" />
 </menu>

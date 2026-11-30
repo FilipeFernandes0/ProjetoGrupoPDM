@@ -14,42 +14,41 @@ import java.util.List;
 import java.util.Locale;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Paragens;
 
-/** Lista de paragens (layout item_fo_stop), com filtro pelo nome. */
 public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
 
-    public static class Paragem {
-        final String nome;
-        final String linhas;
-        final String proxima;
-
-        public Paragem(String nome, String linhas, String proxima) {
-            this.nome = nome;
-            this.linhas = linhas;
-            this.proxima = proxima;
-        }
-    }
-
     public interface OnParagemClick {
-        void onClick(Paragem p);
+        void onClick(Paragens paragem);
     }
 
-    private final List<Paragem> todas;
-    private final List<Paragem> visiveis = new ArrayList<>();
+    private final List<Paragens> todas = new ArrayList<>();
+    private final List<Paragens> visiveis = new ArrayList<>();
     private final OnParagemClick listener;
 
-    public StopsAdapter(List<Paragem> todas, OnParagemClick listener) {
-        this.todas = todas;
+    public StopsAdapter(OnParagemClick listener) {
         this.listener = listener;
-        visiveis.addAll(todas);
     }
 
-    /** Mostra só as paragens cujo nome contém o texto (ignora maiúsculas e acentos). */
+    /** Atualiza a lista com as paragens reais vindas do Supabase. */
+    public void setParagens(List<Paragens> novasParagens, String filtroAtual) {
+        todas.clear();
+        if (novasParagens != null) {
+            todas.addAll(novasParagens);
+        }
+        filtrar(filtroAtual);
+    }
+
+    /** Filtra por nome ou zona da paragem (ignora maiúsculas e acentos). */
     public void filtrar(String texto) {
         String procura = normalizar(texto);
         visiveis.clear();
-        for (Paragem p : todas) {
-            if (procura.isEmpty() || normalizar(p.nome).contains(procura)) visiveis.add(p);
+        for (Paragens p : todas) {
+            if (procura.isEmpty()
+                    || normalizar(p.getNome()).contains(procura)
+                    || normalizar(p.getZona()).contains(procura)) {
+                visiveis.add(p);
+            }
         }
         notifyDataSetChanged();
     }
@@ -69,11 +68,23 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
 
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
-        Paragem p = visiveis.get(position);
-        h.tvNome.setText(p.nome);
-        h.tvLinhas.setText(p.linhas);
-        h.tvProxima.setText(p.proxima);
-        h.itemView.setOnClickListener(v -> listener.onClick(p));
+        Paragens p = visiveis.get(position);
+        h.tvNome.setText(p.getNome());
+
+        // Mostra a zona real da paragem enquanto não existir tabela de linhas no Supabase
+        String zona = p.getZona();
+        if (zona != null && !zona.trim().isEmpty()) {
+            h.tvSubtitulo.setVisibility(View.VISIBLE);
+            h.tvSubtitulo.setText(zona);
+        } else {
+            h.tvSubtitulo.setVisibility(View.GONE);
+        }
+
+        h.tvProxima.setVisibility(View.GONE);
+
+        h.itemView.setOnClickListener(v -> {
+            if (listener != null) listener.onClick(p);
+        });
     }
 
     @Override
@@ -82,12 +93,12 @@ public class StopsAdapter extends RecyclerView.Adapter<StopsAdapter.VH> {
     }
 
     static class VH extends RecyclerView.ViewHolder {
-        final TextView tvNome, tvLinhas, tvProxima;
+        final TextView tvNome, tvSubtitulo, tvProxima;
 
         VH(@NonNull View v) {
             super(v);
             tvNome = v.findViewById(R.id.tv_stop_name);
-            tvLinhas = v.findViewById(R.id.tv_stop_lines);
+            tvSubtitulo = v.findViewById(R.id.tv_stop_lines);
             tvProxima = v.findViewById(R.id.tv_stop_eta);
         }
     }

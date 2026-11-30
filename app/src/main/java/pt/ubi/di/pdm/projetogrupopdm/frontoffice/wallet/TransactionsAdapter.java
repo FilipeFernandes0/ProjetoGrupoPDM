@@ -12,6 +12,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
@@ -31,10 +32,18 @@ public class TransactionsAdapter extends RecyclerView.Adapter<TransactionsAdapte
         }
     }
 
-    private final List<Movimento> itens;
+    private final List<Movimento> itens = new ArrayList<>();
 
-    public TransactionsAdapter(List<Movimento> itens) {
-        this.itens = itens;
+    public TransactionsAdapter() {
+    }
+
+    /** Atualiza a lista com os movimentos reais vindos do Supabase. */
+    public void setItens(List<Movimento> novosMovimentos) {
+        itens.clear();
+        if (novosMovimentos != null) {
+            itens.addAll(novosMovimentos);
+        }
+        notifyDataSetChanged();
     }
 
     @NonNull

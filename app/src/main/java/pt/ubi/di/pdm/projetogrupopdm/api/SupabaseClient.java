@@ -15,7 +15,7 @@ public class SupabaseClient {
         if(retrofit == null){
             SessionManager sessionManager = new SessionManager(context);
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-            logging.setLevel(HttpLoggingInterceptor.Level.BODY);
+            logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
 
             OkHttpClient okHttpClient = new OkHttpClient.Builder()
                     .addInterceptor(new AuthInterceptor(sessionManager))

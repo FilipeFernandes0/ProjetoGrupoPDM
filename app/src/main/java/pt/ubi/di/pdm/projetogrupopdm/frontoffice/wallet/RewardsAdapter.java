@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
@@ -19,12 +20,14 @@ import pt.ubi.di.pdm.projetogrupopdm.R;
 public class RewardsAdapter extends RecyclerView.Adapter<RewardsAdapter.VH> {
 
     public static class Recompensa {
+        final long id;
         final String titulo;
         final String subtitulo;
         final int custo;
         final int icone;
 
-        public Recompensa(String titulo, String subtitulo, int custo, int icone) {
+        public Recompensa(long id, String titulo, String subtitulo, int custo, int icone) {
+            this.id = id;
             this.titulo = titulo;
             this.subtitulo = subtitulo;
             this.custo = custo;
@@ -36,13 +39,21 @@ public class RewardsAdapter extends RecyclerView.Adapter<RewardsAdapter.VH> {
         void onTrocar(Recompensa recompensa);
     }
 
-    private final List<Recompensa> itens;
+    private final List<Recompensa> itens = new ArrayList<>();
     private final OnTrocarListener listener;
     private int saldo = 0;
 
-    public RewardsAdapter(List<Recompensa> itens, OnTrocarListener listener) {
-        this.itens = itens;
+    public RewardsAdapter(OnTrocarListener listener) {
         this.listener = listener;
+    }
+
+    /** Atualiza a lista com as recompensas reais vindas do Supabase. */
+    public void setItens(List<Recompensa> novasRecompensas) {
+        itens.clear();
+        if (novasRecompensas != null) {
+            itens.addAll(novasRecompensas);
+        }
+        notifyDataSetChanged();
     }
 
     /** Atualiza o saldo para ativar/desativar os botões. */
@@ -69,7 +80,9 @@ public class RewardsAdapter extends RecyclerView.Adapter<RewardsAdapter.VH> {
         boolean chega = saldo >= r.custo;
         h.btnTrocar.setEnabled(chega);
         h.btnTrocar.setAlpha(chega ? 1f : 0.4f);
-        h.btnTrocar.setOnClickListener(v -> listener.onTrocar(r));
+        h.btnTrocar.setOnClickListener(v -> {
+            if (listener != null) listener.onTrocar(r);
+        });
     }
 
     @Override

@@ -9,7 +9,13 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -19,12 +25,18 @@ import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.FrontofficeActivity;
 
 /**
- * Perfil do cidadão: mostra o nome, o email e os U-Points da conta com sessão iniciada.
- * Uma conta acabada de criar começa com tudo a 0.
- * TODO: contar os reportes e inquéritos do utilizador no Supabase;
- *       gravar os interruptores (ex.: partilhar_localizacao).
+ * Perfil do cidadão: dados da sessão, estatísticas de reportes e preferências vindas da BD.
  */
 public class ProfileFragment extends Fragment {
+
+    private TextView tvTotalReportes;
+    private TextView tvValidados;
+    private TextView tvPendentes;
+    private TextView tvTaxaUtil;
+    private LinearProgressIndicator progressTaxa;
+
+    private MaterialSwitch switchLocalizacao;
+    private MaterialSwitch switchNotificacoes;
 
     public ProfileFragment() {
         // Construtor vazio obrigatório para Fragments
@@ -40,6 +52,8 @@ public class ProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        aplicarInsetsTopo(view);
+
         SessionManager sessao = new SessionManager(requireContext());
         String nome = sessao.getNome();
         String email = sessao.getEmail();
@@ -48,18 +62,83 @@ public class ProfileFragment extends Fragment {
                 TextUtils.isEmpty(nome) ? getString(R.string.fo_profile_no_name) : nome);
         ((TextView) view.findViewById(R.id.tv_profile_email)).setText(email != null ? email : "");
         ((TextView) view.findViewById(R.id.tv_profile_initials)).setText(iniciais(nome));
-        ((TextView) view.findViewById(R.id.tv_profile_points)).setText(
-                NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-PT")).format(sessao.getPoints()));
+        ((TextView) view.findViewById(R.id.tv_profile_points)).setText(formatar(sessao.getPoints()));
 
-        // Ainda não há contagens no Supabase → conta nova = 0
-        ((TextView) view.findViewById(R.id.tv_profile_reports)).setText("0");
-        ((TextView) view.findViewById(R.id.tv_profile_surveys)).setText("0");
+        tvTotalReportes = view.findViewById(R.id.tv_profile_reports);
+        tvValidados = view.findViewById(R.id.tv_stats_validated);
+        tvPendentes = view.findViewById(R.id.tv_stats_pending);
+        tvTaxaUtil = view.findViewById(R.id.tv_stats_rate);
+        progressTaxa = view.findViewById(R.id.progress_stats_rate);
+
+        switchLocalizacao = view.findViewById(R.id.switch_location);
+        switchNotificacoes = view.findViewById(R.id.switch_notifications);
+
+        // Estado inicial neutro enquanto a BD responde
+        limparEstatisticasEnquantoCarrega();
+        configurarSwitches();
+        carregarPerfilEEstatisticas();
 
         view.findViewById(R.id.btn_profile_logout).setOnClickListener(v ->
                 ((FrontofficeActivity) requireActivity()).confirmarLogout());
     }
 
-    /** "Gustavo Silva" → "GS"; "Gustavo" → "G"; sem nome → "?". */
+    private void aplicarInsetsTopo(View rootView) {
+        View header = rootView.findViewById(R.id.profile_header);
+        if (header == null) return;
+        int baseTop = header.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(header, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.statusBars());
+            v.setPadding(v.getPaddingLeft(), baseTop + bars.top, v.getPaddingRight(), v.getPaddingBottom());
+            return insets;
+        });
+    }
+
+    private void limparEstatisticasEnquantoCarrega() {
+        tvTotalReportes.setText("—");
+        tvValidados.setText("—");
+        tvPendentes.setText("—");
+        tvTaxaUtil.setText("—");
+        progressTaxa.setProgress(0);
+    }
+
+    /** Vai buscar os reportes e preferências reais do utilizador ao Supabase. */
+    private void carregarPerfilEEstatisticas() {
+        // TODO: Ligar ao ProfileRepository / Supabase:
+        //       1. Consultar tabela 'reports' filtrada por user_id == sessao.getUserId():
+        //          - total = lista.size()
+        //          - validados = contagem com estado validado/resolvido
+        //          - pendentes = contagem com estado pendente/em análise
+        //          -> chamar atualizarEstatisticasReportes(total, validados, pendentes);
+        //       2. Consultar 'profiles' para preencher switchLocalizacao.setChecked(profile.isPartilharLocalizacao())
+    }
+
+    /** Atualiza os contadores e a barra de taxa útil com dados reais vindos da BD. */
+    public void atualizarEstatisticasReportes(int total, int validados, int pendentes) {
+        tvTotalReportes.setText(formatar(total));
+        tvValidados.setText(formatar(validados));
+        tvPendentes.setText(formatar(pendentes));
+
+        int taxa = total > 0 ? Math.round((validados * 100f) / total) : 0;
+        tvTaxaUtil.setText(taxa + "%");
+        progressTaxa.setProgress(taxa);
+    }
+
+    private void configurarSwitches() {
+        switchLocalizacao.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (!buttonView.isPressed()) return;
+            // TODO: Atualizar coluna 'partilhar_localizacao' na tabela 'profiles' do Supabase
+        });
+
+        switchNotificacoes.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (!buttonView.isPressed()) return;
+            // TODO: Guardar preferência de notificações (SessionManager / Supabase)
+        });
+    }
+
+    private String formatar(int valor) {
+        return NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-PT")).format(valor);
+    }
+
     private String iniciais(String nome) {
         if (TextUtils.isEmpty(nome)) return "?";
         String[] partes = nome.trim().split("\\s+");

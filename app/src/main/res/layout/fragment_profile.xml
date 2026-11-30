@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Perfil do cidadão: dados, resumo de atividade, preferências e terminar sessão -->
+<!-- Perfil do cidadão: dados, estatísticas de reportes, preferências e terminar sessão -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -15,62 +15,47 @@
         android:orientation="vertical"
         android:paddingBottom="24dp">
 
-        <!-- CABEÇALHO AZUL: avatar + nome + email + nível -->
+        <!-- CABEÇALHO AZUL: avatar + nome + email -->
         <LinearLayout
+            android:id="@+id/profile_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_fo_wallet_header"
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingHorizontal="20dp"
-            android:paddingTop="40dp"
-            android:paddingBottom="26dp">
+            android:paddingTop="24dp"
+            android:paddingBottom="24dp">
 
             <TextView
                 android:id="@+id/tv_profile_initials"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
                 android:background="@drawable/bg_fo_circle"
                 android:gravity="center"
-                tools:text="AM"
                 android:textColor="@color/fo_navy_dark"
-                android:textSize="26sp"
-                android:textStyle="bold" />
+                android:textSize="24sp"
+                android:textStyle="bold"
+                tools:text="FF" />
 
             <TextView
                 android:id="@+id/tv_profile_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                tools:text="Ana Martins"
                 android:textColor="@color/fo_surface"
                 android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="Filipe Fernandes" />
 
             <TextView
                 android:id="@+id/tv_profile_email"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                tools:text="ana.martins@ubi.pt"
                 android:textColor="@color/fo_text_on_dark"
-                android:textSize="13sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_fo_pill_white"
-                android:drawableStart="@drawable/ic_fo_badge"
-                android:drawablePadding="6dp"
-                android:drawableTint="@color/fo_emerald_dark"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="6dp"
-                android:text="@string/fo_level_name"
-                android:textColor="@color/fo_emerald_dark"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textSize="13sp"
+                tools:text="filipe@ubi.pt" />
         </LinearLayout>
 
         <LinearLayout
@@ -79,7 +64,7 @@
             android:orientation="vertical"
             android:paddingHorizontal="16dp">
 
-            <!-- RESUMO: 3 números -->
+            <!-- RESUMO PRINCIPAL: Saldo + Total de Reportes -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -100,10 +85,10 @@
                         android:id="@+id/tv_profile_points"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/fo_points_sample"
                         android:textColor="@color/fo_text"
                         android:textSize="20sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="100" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -116,7 +101,6 @@
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_fo_row"
                     android:gravity="center_horizontal"
@@ -127,10 +111,10 @@
                         android:id="@+id/tv_profile_reports"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="0"
                         android:textColor="@color/fo_text"
                         android:textSize="20sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        tools:text="12" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -139,33 +123,139 @@
                         android:textColor="@color/fo_text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- ESTATÍSTICAS DE REPORTES -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="Atividade de reportes"
+                android:textColor="@color/fo_text"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_report_stats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                app:cardBackgroundColor="@color/fo_surface"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/fo_border"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_fo_row"
-                    android:gravity="center_horizontal"
                     android:orientation="vertical"
-                    android:paddingVertical="14dp">
+                    android:padding="16dp">
 
-                    <TextView
-                        android:id="@+id/tv_profile_surveys"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="0"
-                        android:textColor="@color/fo_text"
-                        android:textSize="20sp"
-                        android:textStyle="bold" />
+                        android:orientation="horizontal">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_stats_validated"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/fo_emerald_dark"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                tools:text="9" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Validados"
+                                android:textColor="@color/fo_text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/fo_border" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_stats_pending"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/fo_text"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                tools:text="3" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Em análise"
+                                android:textColor="@color/fo_text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+
+                        <View
+                            android:layout_width="1dp"
+                            android:layout_height="match_parent"
+                            android:background="@color/fo_border" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_stats_rate"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/fo_navy"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                tools:text="75%" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="Taxa útil"
+                                android:textColor="@color/fo_text_secondary"
+                                android:textSize="12sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/progress_stats_rate"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/fo_profile_surveys"
-                        android:textColor="@color/fo_text_secondary"
-                        android:textSize="12sp" />
+                        android:layout_marginTop="14dp"
+                        android:max="100"
+                        app:indicatorColor="@color/fo_emerald_dark"
+                        app:trackColor="@color/fo_border"
+                        app:trackCornerRadius="4dp"
+                        app:trackThickness="6dp"
+                        tools:progress="75" />
                 </LinearLayout>
-            </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- PREFERÊNCIAS -->
             <TextView
@@ -198,7 +288,6 @@
                         android:id="@+id/switch_location"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:checked="true"
                         android:minHeight="56dp"
                         android:text="@string/fo_profile_location"
                         android:textColor="@color/fo_text"
@@ -216,7 +305,6 @@
                         android:id="@+id/switch_notifications"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:checked="true"
                         android:minHeight="56dp"
                         android:text="@string/fo_profile_notifications"
                         android:textColor="@color/fo_text"

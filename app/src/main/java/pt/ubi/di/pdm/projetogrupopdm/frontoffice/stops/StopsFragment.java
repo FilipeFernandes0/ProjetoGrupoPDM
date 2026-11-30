@@ -6,25 +6,33 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.textfield.TextInputEditText;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
-import pt.ubi.di.pdm.projetogrupopdm.frontoffice.map.ArrivalsBottomSheet;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Paragens;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.MapRepository;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.RepoCallback;
 
-/** Paragens e transportes: linhas disponíveis e lista de paragens com pesquisa. */
 public class StopsFragment extends Fragment {
 
+    private MapRepository mapRepository;
+    private StopsAdapter adapter;
+    private TextInputEditText etSearch;
+    private TextView tvEmpty;
+
     public StopsFragment() {
-        // Construtor vazio obrigatório para Fragments
     }
 
     @Override
@@ -37,44 +45,69 @@ public class StopsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Tocar na Linha UBI ou numa paragem → abre os tempos de chegada
-        view.findViewById(R.id.card_line_ubi).setOnClickListener(v -> abrirTempos());
+        aplicarInsetsTopo(view);
 
-        StopsAdapter adapter = new StopsAdapter(dadosDemo(), p -> abrirTempos());
-        RecyclerView rv = view.findViewById(R.id.rv_stops);
-        rv.setAdapter(adapter);
+        mapRepository = new MapRepository(requireContext());
+        etSearch = view.findViewById(R.id.et_search_stop);
+        tvEmpty = view.findViewById(R.id.tv_stops_empty);
+        RecyclerView rvStops = view.findViewById(R.id.rv_stops);
 
-        View vazio = view.findViewById(R.id.tv_stops_empty);
-        TextInputEditText etPesquisa = view.findViewById(R.id.et_search_stop);
-        etPesquisa.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
-            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+        adapter = new StopsAdapter(paragem -> {
+            // TODO: Ao clicar numa paragem, abrir o BottomSheet de chegadas em tempo real
+            //       ou navegar para o MapFragment centrado em (paragem.getLatitude(), paragem.getLongitude())
+        });
+        rvStops.setAdapter(adapter);
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
 
             @Override
-            public void afterTextChanged(Editable s) {
-                adapter.filtrar(s.toString());
-                vazio.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                adapter.filtrar(s != null ? s.toString() : "");
+                atualizarEstadoVazio();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) { }
+        });
+
+        carregarParagens();
+    }
+
+    private void aplicarInsetsTopo(View rootView) {
+        View container = rootView.findViewById(R.id.stops_content_container);
+        if (container == null) return;
+        int baseTop = container.getPaddingTop();
+        ViewCompat.setOnApplyWindowInsetsListener(container, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.statusBars());
+            v.setPadding(v.getPaddingLeft(), baseTop + bars.top, v.getPaddingRight(), v.getPaddingBottom());
+            return insets;
+        });
+    }
+
+    private void carregarParagens() {
+
+        mapRepository.getStops(new RepoCallback<List<Paragens>>() {
+            @Override
+            public void onSuccess(List<Paragens> stops) {
+                if (!isAdded()) return;
+                String termoAtual = etSearch.getText() != null ? etSearch.getText().toString() : "";
+                adapter.setParagens(stops, termoAtual);
+                atualizarEstadoVazio();
+            }
+
+            @Override
+            public void onError(String message) {
+                if (!isAdded()) return;
+                atualizarEstadoVazio();
             }
         });
     }
 
-    private void abrirTempos() {
-        new ArrivalsBottomSheet().show(getChildFragmentManager(), "arrivals");
-    }
-
-    /**
-     * Dados de demonstração.
-     * TODO: substituir pelas paragens vindas do MapRepository / Supabase (tabela paragens).
-     */
-    private List<StopsAdapter.Paragem> dadosDemo() {
-        String linha = getString(R.string.fo_line_ubi_name);
-        List<StopsAdapter.Paragem> lista = new ArrayList<>();
-        lista.add(new StopsAdapter.Paragem("Estação CP Covilhã", linha, "18 min"));
-        lista.add(new StopsAdapter.Paragem("Serra Shopping", linha, "16 min"));
-        lista.add(new StopsAdapter.Paragem("Praça do Município", linha, getString(R.string.fo_arrival_arriving)));
-        lista.add(new StopsAdapter.Paragem("Pólo I · Reitoria da UBI", linha, "5 min"));
-        lista.add(new StopsAdapter.Paragem("Faculdade de Engenharia (UBI)", linha, "12 min"));
-        lista.add(new StopsAdapter.Paragem("Pólo III · Ciências da Saúde", linha, "15 min"));
-        return lista;
+    private void atualizarEstadoVazio() {
+        if (tvEmpty != null && adapter != null) {
+            tvEmpty.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        }
     }
 }

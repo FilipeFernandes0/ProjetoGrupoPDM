@@ -16,6 +16,12 @@ public class Recompensas {
     @SerializedName("descricao")
     private String descricao;
 
+    @SerializedName("tipo")
+    private String tipo;
+
+    @SerializedName("ativa")
+    private boolean ativa = true;
+
     public long getId() {
         return id;
     }
@@ -30,5 +36,13 @@ public class Recompensas {
 
     public String getDescricao() {
         return descricao;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public boolean isAtiva() {
+        return ativa;
     }
 }

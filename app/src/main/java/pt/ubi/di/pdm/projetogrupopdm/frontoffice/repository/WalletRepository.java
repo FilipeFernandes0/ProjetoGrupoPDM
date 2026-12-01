@@ -6,27 +6,23 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import pt.ubi.di.pdm.projetogrupopdm.api.ReportsApi;
 import pt.ubi.di.pdm.projetogrupopdm.api.SupabaseClient;
 import pt.ubi.di.pdm.projetogrupopdm.api.WalletApi;
 import pt.ubi.di.pdm.projetogrupopdm.api.dto.RedeemRequest;
-import pt.ubi.di.pdm.projetogrupopdm.api.dto.RespostaInqueritoRequest;
 import pt.ubi.di.pdm.projetogrupopdm.common.Constants;
 import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
 import pt.ubi.di.pdm.projetogrupopdm.common.model.Report;
 import pt.ubi.di.pdm.projetogrupopdm.common.model.User;
-import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Inqueritos;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.PointTransaction;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Recompensas;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Resgates;
 import retrofit2.Retrofit;
 
-/** Carteira: saldo, recompensas, resgates, movimentos e inquéritos flash. */
+/** Carteira: saldo, recompensas, resgates e movimentos vindos do Supabase. */
 public class WalletRepository {
 
     private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -78,7 +74,6 @@ public class WalletRepository {
                 }));
     }
 
-    /** Soma (ou subtrai, se negativo) pontos ao saldo e devolve o novo saldo. */
     public void addPoints(int delta, RepoCallback<Integer> callback) {
         getProfile(new RepoCallback<User>() {
             @Override
@@ -105,9 +100,18 @@ public class WalletRepository {
 
     public void getRewards(RepoCallback<List<Recompensas>> callback) {
         walletApi.getRecompensas("*", "custo_pontos.asc").enqueue(
-                Net.handle(callback, "Não foi possível carregar as recompensas", list ->
-                        callback.onSuccess(list == null ? new ArrayList<>() : list)));
+                Net.handle(callback, "Não foi possível carregar as recompensas", list -> {
+                    List<Recompensas> ativas = new ArrayList<>();
+                    if (list != null) {
+                        for (Recompensas r : list) {
+                            if (r.isAtiva()) ativas.add(r);
+                        }
+                    }
+                    callback.onSuccess(ativas);
+                }));
     }
+
+
 
     public void redeem(Recompensas reward, RepoCallback<RedeemResult> callback) {
         getProfile(new RepoCallback<User>() {
@@ -154,13 +158,18 @@ public class WalletRepository {
     // ---------------------------------------------------------------- movimentos
 
     /**
-     * Não há tabela de movimentos: junta resgates (-), respostas a inquéritos (+),
-     * reportes criados (+) e confirmações (+), ordenados do mais recente para o mais antigo.
+     * Junta resgates (-), reportes criados (+) e confirmações (+),
+     * ordenados do mais recente para o mais antigo.
      */
+    public void getCoupons(RepoCallback<List<Resgates>> callback) {
+        walletApi.getResgates("eq." + userId(), "id,codigo,created_at,recompensas(nome,descricao,custo_pontos)", "created_at.desc")                .enqueue(Net.handle(callback, "Não foi possível carregar os cupões", list ->
+                        callback.onSuccess(list == null ? new ArrayList<>() : list)));
+    }
+
     public void getTransactions(RepoCallback<List<PointTransaction>> callback) {
         String uid = "eq." + userId();
         List<PointTransaction> all = new ArrayList<>();
-        int[] pending = {4};
+        int[] pending = {3};
         boolean[] failed = {false};
 
         RepoCallback<Object> fail = new RepoCallback<Object>() {
@@ -181,7 +190,11 @@ public class WalletRepository {
             if (failed[0]) return;
             pending[0]--;
             if (pending[0] == 0) {
-                Collections.sort(all, (a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()));
+                Collections.sort(all, (a, b) -> {
+                    String da = a.getCreatedAt() == null ? "" : a.getCreatedAt();
+                    String db = b.getCreatedAt() == null ? "" : b.getCreatedAt();
+                    return db.compareTo(da);
+                });
                 callback.onSuccess(all);
             }
         };
@@ -194,17 +207,6 @@ public class WalletRepository {
                             String nome = rw == null ? "Recompensa" : rw.getNome();
                             int custo = rw == null ? 0 : rw.getCustoPontos();
                             all.add(new PointTransaction(nome, -custo, r.getCreatedAt()));
-                        }
-                    }
-                    finishOne.run();
-                }));
-
-        walletApi.getRespostas(uid, "created_at")
-                .enqueue(Net.handle(fail, "Não foi possível carregar os inquéritos", list -> {
-                    if (list != null) {
-                        for (Map<String, Object> row : list) {
-                            all.add(new PointTransaction("Inquérito Flash respondido",
-                                    Constants.POINTS_SURVEY, asString(row.get("created_at"))));
                         }
                     }
                     finishOne.run();
@@ -233,43 +235,7 @@ public class WalletRepository {
                     }
                     finishOne.run();
                 }));
-    }
 
-    // ---------------------------------------------------------------- inquérito flash
-
-    /** Primeiro inquérito que o utilizador ainda não respondeu; onSuccess(null) se não houver. */
-    public void getPendingSurvey(RepoCallback<Inqueritos> callback) {
-        walletApi.getRespostas("eq." + userId(), "inquerito_id").enqueue(
-                Net.handle(callback, "Não foi possível carregar as respostas", respostas -> {
-                    Set<Long> answered = new HashSet<>();
-                    if (respostas != null) {
-                        for (Map<String, Object> row : respostas) {
-                            Object id = row.get("inquerito_id");
-                            if (id instanceof Number) answered.add(((Number) id).longValue());
-                        }
-                    }
-                    walletApi.getInqueritos("*,paragens(id,nome)", "id.asc").enqueue(
-                            Net.handle(callback, "Não foi possível carregar o inquérito", surveys -> {
-                                if (surveys != null) {
-                                    for (Inqueritos s : surveys) {
-                                        if (!answered.contains(s.getId())) {
-                                            callback.onSuccess(s);
-                                            return;
-                                        }
-                                    }
-                                }
-                                callback.onSuccess(null);
-                            }));
-                }));
-    }
-
-    /** Guarda a resposta e atribui os U-Points; devolve o novo saldo. */
-    public void answerSurvey(Inqueritos survey, String resposta, RepoCallback<Integer> callback) {
-        RespostaInqueritoRequest request =
-                new RespostaInqueritoRequest(survey.getId(), userId(), resposta);
-        walletApi.criarResposta(request).enqueue(
-                Net.handle(callback, "Não foi possível enviar a resposta", v ->
-                        addPoints(Constants.POINTS_SURVEY, callback)));
     }
 
     private static String asString(Object o) {

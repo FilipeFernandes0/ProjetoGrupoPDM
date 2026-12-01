@@ -1,5 +1,7 @@
 package pt.ubi.di.pdm.projetogrupopdm.frontoffice.wallet;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -7,6 +9,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
@@ -72,6 +75,8 @@ public class RewardsAdapter extends RecyclerView.Adapter<RewardsAdapter.VH> {
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
         Recompensa r = itens.get(position);
+        Context ctx = h.itemView.getContext();
+
         h.tvTitulo.setText(r.titulo);
         h.tvSubtitulo.setText(r.subtitulo);
         h.ivIcone.setImageResource(r.icone);
@@ -79,7 +84,15 @@ public class RewardsAdapter extends RecyclerView.Adapter<RewardsAdapter.VH> {
 
         boolean chega = saldo >= r.custo;
         h.btnTrocar.setEnabled(chega);
-        h.btnTrocar.setAlpha(chega ? 1f : 0.4f);
+        h.btnTrocar.setAlpha(1f);
+
+        int corFundo = ContextCompat.getColor(ctx, chega ? R.color.fo_emerald_dark : R.color.fo_border);
+        int corConteudo = ContextCompat.getColor(ctx, chega ? R.color.fo_surface : R.color.fo_text_secondary);
+
+        h.btnTrocar.setBackgroundTintList(ColorStateList.valueOf(corFundo));
+        h.btnTrocar.setTextColor(corConteudo);
+        h.btnTrocar.setIconTint(ColorStateList.valueOf(corConteudo));
+
         h.btnTrocar.setOnClickListener(v -> {
             if (listener != null) listener.onTrocar(r);
         });

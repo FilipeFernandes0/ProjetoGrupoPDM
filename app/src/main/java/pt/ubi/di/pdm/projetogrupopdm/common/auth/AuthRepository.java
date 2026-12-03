@@ -4,7 +4,9 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import pt.ubi.di.pdm.projetogrupopdm.api.AuthApi;
 import pt.ubi.di.pdm.projetogrupopdm.api.SupabaseClient;
@@ -37,14 +39,13 @@ public class AuthRepository {
     }
 
     public void register(String nome, String email, String password, boolean partilharLocalizacao, RegisterCallback callback) {
-        AuthRequest request = new AuthRequest(email, password, nome,partilharLocalizacao );
+        AuthRequest request = new AuthRequest(email, password, nome, partilharLocalizacao);
 
         authApi.register(request).enqueue(new Callback<AuthResponse>() {
             @Override
             public void onResponse(@NonNull Call<AuthResponse> call, @NonNull Response<AuthResponse> response) {
                 if (response.isSuccessful()) {
                     callback.onSuccess();
-
                 } else if (response.code() == 422 || response.code() == 400) {
                     callback.onError("Dados inválidos ou este email já está registado.");
                 } else {
@@ -109,6 +110,33 @@ public class AuthRepository {
             public void onFailure(@NonNull Call<List<User>> call, @NonNull Throwable t) {
                 sessionManager.clearSession();
                 callback.onError("Erro ao carregar perfil: " + t.getMessage());
+            }
+        });
+    }
+
+    public void atualizarPartilharLocalizacao(boolean partilharLocalizacao, RegisterCallback callback) {
+        String userId = sessionManager.getUserId();
+        if (userId == null) {
+            callback.onError("Sessão inválida.");
+            return;
+        }
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("partilhar_localizacao", partilharLocalizacao);
+
+        authApi.atualizarPartilharLocalizacao("eq." + userId, body).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess();
+                } else {
+                    callback.onError("Não foi possível atualizar a preferência (código " + response.code() + ").");
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                callback.onError("Erro de ligação: " + t.getMessage());
             }
         });
     }

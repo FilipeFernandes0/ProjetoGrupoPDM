@@ -37,4 +37,8 @@ public class User {
         return partilharLocalizacao;
     }
 
+    public void setPartilharLocalizacao(boolean partilharLocalizacao) {
+        this.partilharLocalizacao = partilharLocalizacao;
+    }
+
 }

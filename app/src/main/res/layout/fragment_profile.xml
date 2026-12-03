@@ -301,17 +301,7 @@
                         android:layout_height="1dp"
                         android:background="@color/fo_border" />
 
-                    <com.google.android.material.materialswitch.MaterialSwitch
-                        android:id="@+id/switch_notifications"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:minHeight="56dp"
-                        android:text="@string/fo_profile_notifications"
-                        android:textColor="@color/fo_text"
-                        android:textSize="15sp"
-                        app:thumbTint="@color/selector_fo_switch_thumb"
-                        app:trackDecorationTint="@android:color/transparent"
-                        app:trackTint="@color/selector_fo_switch_track" />
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -22,13 +23,22 @@ import java.util.Locale;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
 import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
+import pt.ubi.di.pdm.projetogrupopdm.common.auth.AuthRepository;
+import pt.ubi.di.pdm.projetogrupopdm.common.model.User;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.FrontofficeActivity;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.RepoCallback;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.WalletRepository;
 
 /**
  * Perfil do cidadão: dados da sessão, estatísticas de reportes e preferências vindas da BD.
  */
 public class ProfileFragment extends Fragment {
 
+    private SessionManager sessao;
+    private AuthRepository authRepository;
+    private WalletRepository walletRepository;
+
+    private TextView tvPontos;
     private TextView tvTotalReportes;
     private TextView tvValidados;
     private TextView tvPendentes;
@@ -36,7 +46,8 @@ public class ProfileFragment extends Fragment {
     private LinearProgressIndicator progressTaxa;
 
     private MaterialSwitch switchLocalizacao;
-    private MaterialSwitch switchNotificacoes;
+
+    private boolean aCarregarPerfil = false;
 
     public ProfileFragment() {
         // Construtor vazio obrigatório para Fragments
@@ -54,7 +65,10 @@ public class ProfileFragment extends Fragment {
 
         aplicarInsetsTopo(view);
 
-        SessionManager sessao = new SessionManager(requireContext());
+        sessao = new SessionManager(requireContext());
+        authRepository = new AuthRepository(requireContext());
+        walletRepository = new WalletRepository(requireContext());
+
         String nome = sessao.getNome();
         String email = sessao.getEmail();
 
@@ -62,7 +76,9 @@ public class ProfileFragment extends Fragment {
                 TextUtils.isEmpty(nome) ? getString(R.string.fo_profile_no_name) : nome);
         ((TextView) view.findViewById(R.id.tv_profile_email)).setText(email != null ? email : "");
         ((TextView) view.findViewById(R.id.tv_profile_initials)).setText(iniciais(nome));
-        ((TextView) view.findViewById(R.id.tv_profile_points)).setText(formatar(sessao.getPoints()));
+
+        tvPontos = view.findViewById(R.id.tv_profile_points);
+        tvPontos.setText(formatar(sessao.getPoints()));
 
         tvTotalReportes = view.findViewById(R.id.tv_profile_reports);
         tvValidados = view.findViewById(R.id.tv_stats_validated);
@@ -71,12 +87,10 @@ public class ProfileFragment extends Fragment {
         progressTaxa = view.findViewById(R.id.progress_stats_rate);
 
         switchLocalizacao = view.findViewById(R.id.switch_location);
-        switchNotificacoes = view.findViewById(R.id.switch_notifications);
 
-        // Estado inicial neutro enquanto a BD responde
         limparEstatisticasEnquantoCarrega();
-        configurarSwitches();
-        carregarPerfilEEstatisticas();
+        configurarSwitchLocalizacao();
+        carregarPerfil();
 
         view.findViewById(R.id.btn_profile_logout).setOnClickListener(v ->
                 ((FrontofficeActivity) requireActivity()).confirmarLogout());
@@ -101,15 +115,48 @@ public class ProfileFragment extends Fragment {
         progressTaxa.setProgress(0);
     }
 
-    /** Vai buscar os reportes e preferências reais do utilizador ao Supabase. */
-    private void carregarPerfilEEstatisticas() {
-        // TODO: Ligar ao ProfileRepository / Supabase:
-        //       1. Consultar tabela 'reports' filtrada por user_id == sessao.getUserId():
-        //          - total = lista.size()
-        //          - validados = contagem com estado validado/resolvido
-        //          - pendentes = contagem com estado pendente/em análise
-        //          -> chamar atualizarEstatisticasReportes(total, validados, pendentes);
-        //       2. Consultar 'profiles' para preencher switchLocalizacao.setChecked(profile.isPartilharLocalizacao())
+    /** Vai buscar os pontos e a preferência partilhar_localizacao do perfil ao Supabase. */
+    private void carregarPerfil() {
+        walletRepository.getProfile(new RepoCallback<User>() {
+            @Override
+            public void onSuccess(User user) {
+                if (!isAdded()) return;
+                sessao.savePoints(user.getUPoints());
+                tvPontos.setText(formatar(user.getUPoints()));
+                switchLocalizacao.setChecked(user.isPartilharLocalizacao());
+            }
+
+            @Override
+            public void onError(String message) {
+                // Mantém os valores atuais em caso de falha de rede
+            }
+        });
+    }
+
+    private void configurarSwitchLocalizacao() {
+        switchLocalizacao.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (aCarregarPerfil) return;
+
+            authRepository.atualizarPartilharLocalizacao(isChecked, new AuthRepository.RegisterCallback() {
+                @Override
+                public void onSuccess() {
+                    if (!isAdded()) return;
+                    String msg = isChecked
+                            ? "Partilha de localização ativada"
+                            : "Partilha de localização desativada";
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                }
+
+                @Override
+                public void onError(String message) {
+                    if (!isAdded()) return;
+                    aCarregarPerfil = true;
+                    switchLocalizacao.setChecked(!isChecked);
+                    aCarregarPerfil = false;
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
     }
 
     /** Atualiza os contadores e a barra de taxa útil com dados reais vindos da BD. */
@@ -121,18 +168,6 @@ public class ProfileFragment extends Fragment {
         int taxa = total > 0 ? Math.round((validados * 100f) / total) : 0;
         tvTaxaUtil.setText(taxa + "%");
         progressTaxa.setProgress(taxa);
-    }
-
-    private void configurarSwitches() {
-        switchLocalizacao.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (!buttonView.isPressed()) return;
-            // TODO: Atualizar coluna 'partilhar_localizacao' na tabela 'profiles' do Supabase
-        });
-
-        switchNotificacoes.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if (!buttonView.isPressed()) return;
-            // TODO: Guardar preferência de notificações (SessionManager / Supabase)
-        });
     }
 
     private String formatar(int valor) {

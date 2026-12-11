@@ -24,25 +24,25 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_points"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:layout_gravity="start|center_vertical"
             android:clickable="true"
             android:focusable="true"
             app:cardBackgroundColor="@color/fo_navy"
-            app:cardCornerRadius="20dp"
+            app:cardCornerRadius="19dp"
             app:cardElevation="4dp"
             app:strokeWidth="0dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="8dp">
+                android:paddingHorizontal="12dp">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:background="@drawable/bg_fo_circle"
                     android:contentDescription="@null"
                     android:padding="3dp"
@@ -56,7 +56,7 @@
                     android:layout_marginStart="6dp"
                     android:text="@string/fo_points_sample"
                     android:textColor="@color/fo_surface"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -65,7 +65,54 @@
                     android:layout_marginStart="4dp"
                     android:text="@string/fo_points_unit"
                     android:textColor="@color/fo_emerald_soft"
-                    android:textSize="11sp"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btn_filter_lines"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_gravity="end|center_vertical"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/fo_surface"
+            app:cardCornerRadius="19dp"
+            app:cardElevation="4dp"
+            app:strokeWidth="0dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp">
+
+                <View
+                    android:id="@+id/view_line_dot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_fo_circle"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tv_selected_line"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Linhas"
+                    android:textColor="@color/fo_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="▾"
+                    android:textColor="@color/fo_text_secondary"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

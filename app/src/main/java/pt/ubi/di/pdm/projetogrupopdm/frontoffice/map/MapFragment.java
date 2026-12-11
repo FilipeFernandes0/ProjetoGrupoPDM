@@ -9,12 +9,22 @@ import static org.maplibre.android.style.expressions.Expression.zoom;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PointF;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -34,21 +44,31 @@ import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
 import org.maplibre.android.style.layers.Layer;
+import org.maplibre.android.style.layers.LineLayer;
 import org.maplibre.android.style.layers.Property;
 import org.maplibre.android.style.layers.PropertyFactory;
 import org.maplibre.android.style.layers.SymbolLayer;
 import org.maplibre.android.style.sources.GeoJsonSource;
 import org.maplibre.geojson.Feature;
 import org.maplibre.geojson.FeatureCollection;
+import org.maplibre.geojson.LineString;
 import org.maplibre.geojson.Point;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
 import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Horario;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Linha;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.LinhaParagem;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Paragens;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.MapRepository;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.RepoCallback;
@@ -56,16 +76,51 @@ import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.RepoCallback;
 public class MapFragment extends Fragment {
 
     private static final long DURACAO_ANIMACAO = 250;
+    private static final long INTERVALO_ATUALIZACAO_AUTOCARROS_MS = 2000L;
 
     private static final String STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
     private static final String SOURCE_STOPS = "source-paragens";
     private static final String LAYER_STOPS = "layer-paragens";
+    private static final String SOURCE_ROUTE = "source-rota";
+    private static final String LAYER_ROUTE = "layer-rota";
+    private static final String SOURCE_BUSES = "source-autocarros";
+    private static final String LAYER_BUSES = "layer-autocarros";
     private static final String ICON_STOP = "icon-stop";
+
+    private static Linha linhaPendente = null;
+
+    public static void abrirComLinha(Linha linha) {
+        linhaPendente = linha;
+    }
 
     private MapView mapView;
     private MapLibreMap mapLibreMap;
     private MapRepository mapRepository;
-    private List<Paragens> paragensAtuais = new ArrayList<>();
+    private View btnFilterLines;
+    private View viewLineDot;
+    private TextView tvSelectedLine;
+    private TextView tvCurrentStop;
+
+    private List<Linha> linhasDisponiveis = new ArrayList<>();
+    private List<Paragens> todasParagens = new ArrayList<>();
+    private List<Paragens> paragensVisiveis = new ArrayList<>();
+    private List<Point> pontosRotaAtual = new ArrayList<>();
+    private String corRotaAtual = "#0F172A";
+    private Long linhaSelecionadaId = null;
+
+    private final Map<Long, List<LinhaParagem>> percursosPorLinha = new HashMap<>();
+    private final Map<Long, List<Horario>> horariosPorLinha = new HashMap<>();
+    private final Set<String> iconesAutocarroRegistados = new HashSet<>();
+
+    private final Handler busTickerHandler = new Handler(Looper.getMainLooper());
+
+    private final Runnable busTickerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            atualizarPosicaoAutocarrosPelosHorarios();
+            busTickerHandler.postDelayed(this, INTERVALO_ATUALIZACAO_AUTOCARROS_MS);
+        }
+    };
 
     public MapFragment() {
     }
@@ -83,11 +138,18 @@ public class MapFragment extends Fragment {
 
         mapRepository = new MapRepository(requireContext());
         mapView = view.findViewById(R.id.mapView);
+        btnFilterLines = view.findViewById(R.id.btn_filter_lines);
+        viewLineDot = view.findViewById(R.id.view_line_dot);
+        tvSelectedLine = view.findViewById(R.id.tv_selected_line);
+        tvCurrentStop = view.findViewById(R.id.tv_current_stop);
         mapView.onCreate(savedInstanceState);
+
+        btnFilterLines.setOnClickListener(this::abrirMenuLinhas);
 
         aplicarInsetsTopo(view);
         inicializarMapa();
         carregarParagens();
+        carregarLinhas();
         mostrarPontos(view);
 
         view.findViewById(R.id.card_points).setOnClickListener(v -> {
@@ -104,7 +166,6 @@ public class MapFragment extends Fragment {
         configurarReporteRapido(view);
     }
 
-    /** Garante que a pílula dos pontos não fica colada à barra de estado/notificações. */
     private void aplicarInsetsTopo(View rootView) {
         View topBar = rootView.findViewById(R.id.top_bar);
         int basePadding = topBar.getPaddingTop();
@@ -118,6 +179,7 @@ public class MapFragment extends Fragment {
     private void inicializarMapa() {
         mapView.getMapAsync(map -> {
             this.mapLibreMap = map;
+            iconesAutocarroRegistados.clear();
 
             map.setStyle(new Style.Builder().fromUri(STYLE_URL), style -> {
                 for (Layer l : style.getLayers()) {
@@ -131,13 +193,24 @@ public class MapFragment extends Fragment {
                     style.addImage(ICON_STOP, iconBitmap);
                 }
 
+                // 1) Camada do traçado da linha
+                style.addSource(new GeoJsonSource(SOURCE_ROUTE));
+                style.addLayer(new LineLayer(LAYER_ROUTE, SOURCE_ROUTE)
+                        .withProperties(
+                                PropertyFactory.lineColor(Color.parseColor(corRotaAtual)),
+                                PropertyFactory.lineWidth(5.0f),
+                                PropertyFactory.lineCap(Property.LINE_CAP_ROUND),
+                                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND),
+                                PropertyFactory.lineOpacity(0.85f)
+                        ));
+
+                // 2) Camada dos ícones das paragens
                 style.addSource(new GeoJsonSource(SOURCE_STOPS));
                 style.addLayer(new SymbolLayer(LAYER_STOPS, SOURCE_STOPS)
                         .withProperties(
                                 PropertyFactory.iconImage(ICON_STOP),
                                 PropertyFactory.iconAllowOverlap(true),
                                 PropertyFactory.iconIgnorePlacement(true),
-                                // Nome da paragem por baixo do ícone (aparece a partir do zoom 14.5)
                                 PropertyFactory.textField(get("nome")),
                                 PropertyFactory.textFont(new String[]{"Noto Sans Bold"}),
                                 PropertyFactory.textSize(11.5f),
@@ -155,9 +228,62 @@ public class MapFragment extends Fragment {
                                 )
                         ));
 
-                desenharParagensNoMapa();
+                // 3) Camada dos autocarros em movimento
+                style.addSource(new GeoJsonSource(SOURCE_BUSES));
+                style.addLayer(new SymbolLayer(LAYER_BUSES, SOURCE_BUSES)
+                        .withProperties(
+                                PropertyFactory.iconImage(get("icon_id")),
+                                PropertyFactory.iconAllowOverlap(true),
+                                PropertyFactory.iconIgnorePlacement(true),
+                                PropertyFactory.textField(get("label")),
+                                PropertyFactory.textFont(new String[]{"Noto Sans Bold"}),
+                                PropertyFactory.textSize(10.5f),
+                                PropertyFactory.textAnchor(Property.TEXT_ANCHOR_BOTTOM),
+                                PropertyFactory.textOffset(new Float[]{0f, -1.35f}),
+                                PropertyFactory.textColor(Color.WHITE),
+                                PropertyFactory.textHaloColor(Color.parseColor("#0F172A")),
+                                PropertyFactory.textHaloWidth(2.2f),
+                                PropertyFactory.textAllowOverlap(true)
+                        ));
+
+                desenharNoMapa();
+                atualizarPosicaoAutocarrosPelosHorarios();
+            });
+
+            map.addOnMapClickListener(point -> {
+                PointF screenPoint = map.getProjection().toScreenLocation(point);
+
+                List<Feature> busFeatures = map.queryRenderedFeatures(screenPoint, LAYER_BUSES);
+                if (!busFeatures.isEmpty()) {
+                    Feature bus = busFeatures.get(0);
+                    String titulo = bus.hasProperty("titulo")
+                            ? bus.getStringProperty("titulo")
+                            : "Autocarro em circulação";
+                    Toast.makeText(requireContext(), titulo, Toast.LENGTH_SHORT).show();
+                    return true;
+                }
+
+                List<Feature> features = map.queryRenderedFeatures(screenPoint, LAYER_STOPS);
+                if (!features.isEmpty()) {
+                    Feature clicked = features.get(0);
+                    if (clicked.hasProperty("id")) {
+                        long paragemId = clicked.getNumberProperty("id").longValue();
+                        String nome = clicked.getStringProperty("nome");
+                        if (tvCurrentStop != null && nome != null) {
+                            tvCurrentStop.setText(nome);
+                        }
+                        abrirChegadasParagem(paragemId, nome);
+                        return true;
+                    }
+                }
+                return false;
             });
         });
+    }
+
+    private void abrirChegadasParagem(long paragemId, String nome) {
+        ArrivalsBottomSheet sheet = ArrivalsBottomSheet.newInstance(paragemId, nome);
+        sheet.show(getChildFragmentManager(), "arrivals_sheet");
     }
 
     private void carregarParagens() {
@@ -165,8 +291,11 @@ public class MapFragment extends Fragment {
             @Override
             public void onSuccess(List<Paragens> stops) {
                 if (!isAdded()) return;
-                paragensAtuais = stops;
-                desenharParagensNoMapa();
+                todasParagens = stops;
+                if (linhaPendente == null && pontosRotaAtual.isEmpty()) {
+                    paragensVisiveis = stops;
+                    desenharNoMapa();
+                }
             }
 
             @Override
@@ -175,19 +304,336 @@ public class MapFragment extends Fragment {
         });
     }
 
-    private void desenharParagensNoMapa() {
+    private void carregarLinhas() {
+        mapRepository.getLines(new RepoCallback<List<Linha>>() {
+            @Override
+            public void onSuccess(List<Linha> linhas) {
+                if (!isAdded()) return;
+                linhasDisponiveis = linhas != null ? linhas : new ArrayList<>();
+                verificarLinhaPendente();
+
+                for (Linha l : linhasDisponiveis) {
+                    mapRepository.getLineStops(l.getId(), "IDA", new RepoCallback<List<LinhaParagem>>() {
+                        @Override
+                        public void onSuccess(List<LinhaParagem> percurso) {
+                            if (!isAdded()) return;
+                            percursosPorLinha.put(l.getId(), percurso);
+                            atualizarPosicaoAutocarrosPelosHorarios();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                        }
+                    });
+
+                    mapRepository.getLineSchedules(l.getId(), "IDA", new RepoCallback<List<Horario>>() {
+                        @Override
+                        public void onSuccess(List<Horario> horarios) {
+                            if (!isAdded()) return;
+                            horariosPorLinha.put(l.getId(), horarios);
+                            atualizarPosicaoAutocarrosPelosHorarios();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+            }
+        });
+    }
+
+    private void atualizarPosicaoAutocarrosPelosHorarios() {
         if (mapLibreMap == null || mapLibreMap.getStyle() == null) return;
-        GeoJsonSource source = mapLibreMap.getStyle().getSourceAs(SOURCE_STOPS);
-        if (source == null) return;
+        Style style = mapLibreMap.getStyle();
+        GeoJsonSource busSource = style.getSourceAs(SOURCE_BUSES);
+        if (busSource == null) return;
+
+        Calendar now = Calendar.getInstance();
+        double agoraMinutos = now.get(Calendar.HOUR_OF_DAY) * 60.0
+                + now.get(Calendar.MINUTE)
+                + now.get(Calendar.SECOND) / 60.0;
+
+        List<Feature> features = new ArrayList<>();
+
+        for (Linha linha : linhasDisponiveis) {
+            if (linhaSelecionadaId != null && linha.getId() != linhaSelecionadaId) continue;
+
+            List<LinhaParagem> percurso = percursosPorLinha.get(linha.getId());
+            List<Horario> horarios = horariosPorLinha.get(linha.getId());
+            if (percurso == null || percurso.size() < 2 || horarios == null || horarios.isEmpty()) {
+                continue;
+            }
+
+            int duracaoTotal = Math.max(1, percurso.get(percurso.size() - 1).getMinutosDesdeInicio());
+
+            for (Horario h : horarios) {
+                int partidaMin = parseHoraParaMinutos(h.getHoraPartida());
+                if (partidaMin < 0) continue;
+
+                double decorrido = agoraMinutos - partidaMin;
+                if (decorrido >= 0 && decorrido <= duracaoTotal) {
+                    Feature f = criarFeatureAutocarroNaLinha(
+                            style,
+                            linha,
+                            percurso,
+                            decorrido,
+                            "Linha " + linha.getCodigo() + " · Partida " + formatarHoraCurta(h.getHoraPartida())
+                    );
+                    if (f != null) {
+                        features.add(f);
+                    }
+                }
+            }
+        }
+
+        busSource.setGeoJson(FeatureCollection.fromFeatures(features));
+    }
+
+    @Nullable
+    private Feature criarFeatureAutocarroNaLinha(Style style, Linha linha,
+                                                 List<LinhaParagem> percurso,
+                                                 double minutosDecorridos,
+                                                 String titulo) {
+        double lat = 0;
+        double lng = 0;
+        boolean encontrado = false;
+
+        for (int i = 0; i < percurso.size() - 1; i++) {
+            LinhaParagem a = percurso.get(i);
+            LinhaParagem b = percurso.get(i + 1);
+            Paragens pA = a.getParagem();
+            Paragens pB = b.getParagem();
+            if (pA == null || pB == null || !pA.hasCoordinates() || !pB.hasCoordinates()) continue;
+
+            double tA = a.getMinutosDesdeInicio();
+            double tB = Math.max(tA + 0.1, b.getMinutosDesdeInicio());
+
+            if (minutosDecorridos >= tA && minutosDecorridos <= tB) {
+                double frac = (minutosDecorridos - tA) / (tB - tA);
+                lat = pA.getLatitude() + (pB.getLatitude() - pA.getLatitude()) * frac;
+                lng = pA.getLongitude() + (pB.getLongitude() - pA.getLongitude()) * frac;
+                encontrado = true;
+                break;
+            }
+        }
+
+        if (!encontrado) {
+            Paragens ultima = percurso.get(percurso.size() - 1).getParagem();
+            if (ultima == null || !ultima.hasCoordinates()) return null;
+            lat = ultima.getLatitude();
+            lng = ultima.getLongitude();
+        }
+
+        String codigo = linha.getCodigo() != null ? linha.getCodigo() : "?";
+        String corHex = (linha.getCor() != null && !linha.getCor().isEmpty()) ? linha.getCor() : "#047857";
+        String iconId = "bus-icon-" + corHex.replace("#", "");
+
+        if (!iconesAutocarroRegistados.contains(iconId)) {
+            Bitmap bmp = criarIconeAutocarro(corHex);
+            if (bmp != null) {
+                style.addImage(iconId, bmp);
+                iconesAutocarroRegistados.add(iconId);
+            }
+        }
+
+        Feature f = Feature.fromGeometry(Point.fromLngLat(lng, lat));
+        f.addStringProperty("icon_id", iconId);
+        f.addStringProperty("label", codigo);
+        f.addStringProperty("titulo", titulo);
+        return f;
+    }
+
+    private int parseHoraParaMinutos(String hora) {
+        if (hora == null || !hora.contains(":")) return -1;
+        try {
+            String[] parts = hora.split(":");
+            return Integer.parseInt(parts[0].trim()) * 60 + Integer.parseInt(parts[1].trim());
+        } catch (Exception e) {
+            return -1;
+        }
+    }
+
+    private String formatarHoraCurta(String hora) {
+        if (hora == null) return "";
+        return hora.length() >= 5 ? hora.substring(0, 5) : hora;
+    }
+
+    private void verificarLinhaPendente() {
+        if (linhaPendente != null) {
+            Linha alvo = linhaPendente;
+            linhaPendente = null;
+            aplicarLinhaEscolhida(alvo);
+        }
+    }
+
+    private void aplicarLinhaEscolhida(Linha escolhida) {
+        if (escolhida == null) return;
+        linhaSelecionadaId = escolhida.getId();
+        String cor = (escolhida.getCor() != null && !escolhida.getCor().isEmpty())
+                ? escolhida.getCor() : "#0F172A";
+
+        if (tvSelectedLine != null) {
+            tvSelectedLine.setText(escolhida.getCodigo());
+        }
+        if (viewLineDot != null) {
+            viewLineDot.setVisibility(View.VISIBLE);
+            if (viewLineDot.getBackground() instanceof GradientDrawable) {
+                ((GradientDrawable) viewLineDot.getBackground().mutate())
+                        .setColor(Color.parseColor(cor));
+            }
+        }
+        selecionarLinha(escolhida);
+        atualizarPosicaoAutocarrosPelosHorarios();
+    }
+
+    private void abrirMenuLinhas(View anchor) {
+        float density = getResources().getDisplayMetrics().density;
+
+        LinearLayout container = new LinearLayout(requireContext());
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding((int) (6 * density), (int) (6 * density), (int) (6 * density), (int) (6 * density));
+
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(ContextCompat.getColor(requireContext(), R.color.fo_surface));
+        cardBg.setCornerRadius(16 * density);
+        container.setBackground(cardBg);
+
+        int popupWidth = (int) (112 * density);
+        PopupWindow popup = new PopupWindow(
+                container,
+                popupWidth,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                true
+        );
+        popup.setElevation(10 * density);
+        popup.setOutsideTouchable(true);
+
+        container.addView(criarItemMenuLinha("Todas", null, () -> {
+            linhaSelecionadaId = null;
+            tvSelectedLine.setText("Linhas");
+            viewLineDot.setVisibility(View.GONE);
+            paragensVisiveis = todasParagens;
+            pontosRotaAtual = new ArrayList<>();
+            desenharNoMapa();
+            atualizarPosicaoAutocarrosPelosHorarios();
+            popup.dismiss();
+        }));
+
+        for (Linha l : linhasDisponiveis) {
+            String cor = (l.getCor() != null && !l.getCor().isEmpty()) ? l.getCor() : "#0F172A";
+            container.addView(criarItemMenuLinha(l.getCodigo(), cor, () -> {
+                aplicarLinhaEscolhida(l);
+                popup.dismiss();
+            }));
+        }
+
+        int xOff = anchor.getWidth() - popupWidth;
+        int yOff = (int) (6 * density);
+        popup.showAsDropDown(anchor, xOff, yOff);
+    }
+
+    private View criarItemMenuLinha(String texto, @Nullable String hexCor, Runnable onClick) {
+        float density = getResources().getDisplayMetrics().density;
+
+        LinearLayout row = new LinearLayout(requireContext());
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding((int) (10 * density), (int) (7 * density), (int) (10 * density), (int) (7 * density));
+
+        TypedValue outValue = new TypedValue();
+        requireContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
+        row.setBackgroundResource(outValue.resourceId);
+
+        if (hexCor != null) {
+            View dot = new View(requireContext());
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(
+                    (int) (7 * density), (int) (7 * density));
+            dotLp.setMarginEnd((int) (8 * density));
+            dot.setLayoutParams(dotLp);
+
+            GradientDrawable dotBg = new GradientDrawable();
+            dotBg.setShape(GradientDrawable.OVAL);
+            dotBg.setColor(Color.parseColor(hexCor));
+            dot.setBackground(dotBg);
+            row.addView(dot);
+        }
+
+        TextView tv = new TextView(requireContext());
+        tv.setText(texto);
+        tv.setTextSize(12f);
+        tv.setTypeface(null, android.graphics.Typeface.BOLD);
+        tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.fo_text));
+        row.addView(tv);
+
+        row.setOnClickListener(v -> onClick.run());
+        return row;
+    }
+
+    private void selecionarLinha(Linha linha) {
+        corRotaAtual = (linha.getCor() != null && !linha.getCor().isEmpty())
+                ? linha.getCor() : "#0F172A";
+
+        mapRepository.getLineStops(linha.getId(), "IDA", new RepoCallback<List<LinhaParagem>>() {
+            @Override
+            public void onSuccess(List<LinhaParagem> percurso) {
+                if (!isAdded()) return;
+                percursosPorLinha.put(linha.getId(), percurso);
+
+                List<Paragens> paragensDaLinha = new ArrayList<>();
+                List<Point> pontos = new ArrayList<>();
+
+                for (LinhaParagem lp : percurso) {
+                    Paragens p = lp.getParagem();
+                    if (p != null && p.hasCoordinates()) {
+                        paragensDaLinha.add(p);
+                        pontos.add(Point.fromLngLat(p.getLongitude(), p.getLatitude()));
+                    }
+                }
+
+                paragensVisiveis = paragensDaLinha;
+                pontosRotaAtual = pontos;
+                desenharNoMapa();
+                atualizarPosicaoAutocarrosPelosHorarios();
+            }
+
+            @Override
+            public void onError(String message) {
+            }
+        });
+    }
+
+    private void desenharNoMapa() {
+        if (mapLibreMap == null || mapLibreMap.getStyle() == null) return;
+        Style style = mapLibreMap.getStyle();
+
+        GeoJsonSource routeSource = style.getSourceAs(SOURCE_ROUTE);
+        LineLayer routeLayer = style.getLayerAs(LAYER_ROUTE);
+        if (routeSource != null && routeLayer != null) {
+            routeLayer.setProperties(PropertyFactory.lineColor(Color.parseColor(corRotaAtual)));
+            if (pontosRotaAtual.size() >= 2) {
+                routeSource.setGeoJson(Feature.fromGeometry(LineString.fromLngLats(pontosRotaAtual)));
+            } else {
+                routeSource.setGeoJson(FeatureCollection.fromFeatures(new ArrayList<>()));
+            }
+        }
+
+        GeoJsonSource stopsSource = style.getSourceAs(SOURCE_STOPS);
+        if (stopsSource == null) return;
 
         List<Feature> features = new ArrayList<>();
         LatLngBounds.Builder boundsBuilder = new LatLngBounds.Builder();
         int count = 0;
 
-        for (Paragens p : paragensAtuais) {
+        for (Paragens p : paragensVisiveis) {
             if (!p.hasCoordinates()) continue;
 
             Feature feature = Feature.fromGeometry(Point.fromLngLat(p.getLongitude(), p.getLatitude()));
+            feature.addNumberProperty("id", p.getId());
             feature.addStringProperty("nome", p.getNome());
             features.add(feature);
 
@@ -195,15 +641,48 @@ public class MapFragment extends Fragment {
             count++;
         }
 
-        source.setGeoJson(FeatureCollection.fromFeatures(features));
+        stopsSource.setGeoJson(FeatureCollection.fromFeatures(features));
 
         if (count >= 2) {
-            mapLibreMap.moveCamera(CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), 120));
+            mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngBounds(boundsBuilder.build(), 140), 500);
         } else if (count == 1) {
-            Paragens p = paragensAtuais.get(0);
-            mapLibreMap.moveCamera(CameraUpdateFactory.newLatLngZoom(
-                    new LatLng(p.getLatitude(), p.getLongitude()), 15.0));
+            Paragens p = paragensVisiveis.get(0);
+            mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngZoom(
+                    new LatLng(p.getLatitude(), p.getLongitude()), 15.0), 500);
         }
+    }
+
+    private Bitmap criarIconeAutocarro(String corHex) {
+        int size = 84;
+        Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+
+        float cx = size / 2f;
+        float cy = size / 2f;
+        float radius = (size / 2f) - 4f;
+
+        Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        borderPaint.setColor(Color.WHITE);
+        canvas.drawCircle(cx, cy, radius, borderPaint);
+
+        Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        try {
+            fillPaint.setColor(Color.parseColor(corHex));
+        } catch (Exception e) {
+            fillPaint.setColor(Color.parseColor("#047857"));
+        }
+        canvas.drawCircle(cx, cy, radius - 5f, fillPaint);
+
+        Drawable busDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_fo_bus);
+        if (busDrawable != null) {
+            Drawable mutated = busDrawable.mutate();
+            mutated.setTint(Color.WHITE);
+            int pad = 21;
+            mutated.setBounds(pad, pad, size - pad, size - pad);
+            mutated.draw(canvas);
+        }
+
+        return bitmap;
     }
 
     private Bitmap drawableToBitmap(int drawableResId) {
@@ -261,11 +740,15 @@ public class MapFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (mapView != null) mapView.onResume();
+        verificarLinhaPendente();
+        busTickerHandler.removeCallbacks(busTickerRunnable);
+        busTickerHandler.post(busTickerRunnable);
     }
 
     @Override
     public void onPause() {
         super.onPause();
+        busTickerHandler.removeCallbacks(busTickerRunnable);
         if (mapView != null) mapView.onPause();
     }
 
@@ -290,6 +773,7 @@ public class MapFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        busTickerHandler.removeCallbacks(busTickerRunnable);
         if (mapView != null) mapView.onDestroy();
     }
 }

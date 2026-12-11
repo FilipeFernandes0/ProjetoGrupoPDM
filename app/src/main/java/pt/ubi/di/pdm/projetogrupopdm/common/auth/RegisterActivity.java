@@ -13,8 +13,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.Locale;
+
 import pt.ubi.di.pdm.projetogrupopdm.R;
-import pt.ubi.di.pdm.projetogrupopdm.common.auth.AuthRepository;
 
 public class RegisterActivity extends AppCompatActivity {
 
@@ -42,25 +43,25 @@ public class RegisterActivity extends AppCompatActivity {
         TextView tvIrParaLogin = findViewById(R.id.tvIrParaLogin);
 
         btnBack.setOnClickListener(v -> finish());
-        tvIrParaLogin.setOnClickListener(v -> finish()); // Volta ao LoginActivity
+        tvIrParaLogin.setOnClickListener(v -> finish());
         btnCriarConta.setOnClickListener(v -> tentarRegisto());
     }
 
     private void tentarRegisto() {
-        String nome = etNome.getText().toString().trim();
-        String email = etEmail.getText().toString().trim();
+        String nome = etNome.getText().toString().trim().replaceAll("\\s+", " ");
+        String email = etEmail.getText().toString().trim().toLowerCase(Locale.ROOT);
         String password = etPassword.getText().toString();
         String confirmPassword = etConfirmPassword.getText().toString();
         boolean partilharLocalizacao = cbPartilharLocalizacao.isChecked();
 
-        if (nome.isEmpty()) {
-            etNome.setError("Indica o teu nome.");
+        if (!isNomeValido(nome)) {
+            etNome.setError("Indica um nome válido (3 a 50 letras, sem números ou símbolos).");
             etNome.requestFocus();
             return;
         }
 
-        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("Indica um email válido.");
+        if (!isEmailValido(email)) {
+            etEmail.setError("Indica um endereço de email válido.");
             etEmail.requestFocus();
             return;
         }
@@ -86,7 +87,7 @@ public class RegisterActivity extends AppCompatActivity {
                 Toast.makeText(RegisterActivity.this,
                         "Conta criada com sucesso! Já podes iniciar sessão.",
                         Toast.LENGTH_LONG).show();
-                finish(); // Regressa ao LoginActivity
+                finish();
             }
 
             @Override
@@ -95,6 +96,21 @@ public class RegisterActivity extends AppCompatActivity {
                 Toast.makeText(RegisterActivity.this, message, Toast.LENGTH_LONG).show();
             }
         });
+    }
+
+    private boolean isNomeValido(String nome) {
+        if (nome.length() < 3 || nome.length() > 50) return false;
+        return nome.matches("^[\\p{L}]+([ '-][\\p{L}]+)*$");
+    }
+
+    private boolean isEmailValido(String email) {
+        if (email.isEmpty() || email.contains(" ") || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            return false;
+        }
+        int atIndex = email.indexOf('@');
+        String dominio = email.substring(atIndex + 1);
+        return dominio.contains(".") && !dominio.startsWith(".") && !dominio.endsWith(".");
+
     }
 
     private boolean isPasswordValida(String password) {

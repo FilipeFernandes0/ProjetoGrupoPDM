@@ -12,10 +12,11 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.Locale;
+
 import pt.ubi.di.pdm.projetogrupopdm.MainActivity;
 import pt.ubi.di.pdm.projetogrupopdm.R;
 import pt.ubi.di.pdm.projetogrupopdm.backoffice.BackofficeActivity;
-import pt.ubi.di.pdm.projetogrupopdm.common.auth.AuthRepository;
 import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
 import pt.ubi.di.pdm.projetogrupopdm.common.model.User;
 
@@ -55,11 +56,11 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void tentarLogin() {
-        String email = etEmail.getText().toString().trim();
+        String email = etEmail.getText().toString().trim().toLowerCase(Locale.ROOT);
         String password = etPassword.getText().toString();
 
-        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            etEmail.setError("Indica um email válido.");
+        if (email.isEmpty() || email.contains(" ") || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("Indica um endereço de email válido.");
             etEmail.requestFocus();
             return;
         }

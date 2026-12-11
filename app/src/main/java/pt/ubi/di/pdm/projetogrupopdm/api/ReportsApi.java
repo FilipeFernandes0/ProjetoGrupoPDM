@@ -18,11 +18,6 @@ import retrofit2.http.Query;
 
 public interface ReportsApi {
 
-    @GET("rest/v1/paragens")
-    Call<List<Paragens>> getParagens(
-            @Query("select") String select,
-            @Query("order") String order
-    );
 
     @GET("rest/v1/tipos_reporte")
     Call<List<TipoReporte>> getTiposReporte(

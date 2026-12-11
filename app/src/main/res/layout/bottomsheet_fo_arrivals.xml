@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mockup 02 · Chegadas estimadas (abre com o botão "Tempos") -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -26,6 +25,7 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/tv_arrivals_subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.04"
@@ -35,6 +35,7 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tv_arrivals_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/fo_arrivals_title"
@@ -55,7 +56,6 @@
             app:tint="@color/fo_text" />
     </LinearLayout>
 
-    <!-- Aviso de atraso: mostrar/esconder em Java (View.VISIBLE / View.GONE) -->
     <LinearLayout
         android:id="@+id/layout_delay_notice"
         android:layout_width="match_parent"
@@ -63,7 +63,8 @@
         android:layout_marginTop="12dp"
         android:background="@drawable/bg_fo_notice"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:padding="12dp"
+        android:visibility="gone">
 
         <ImageView
             android:layout_width="16dp"

@@ -1,0 +1,1 @@
+Esta aplicação tem como objectivo ajudar os utilizadores de transportes públicos a terem um sitio onde possam partilhar ideias. É baseada na aplicação waze, mas sem as rotas, e com estes dados ter uma ideia de como melhorar os transportes públicos.

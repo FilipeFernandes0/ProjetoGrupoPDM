@@ -65,13 +65,19 @@ import java.util.Map;
 import java.util.Set;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
+import pt.ubi.di.pdm.projetogrupopdm.api.ReportsApi;
+import pt.ubi.di.pdm.projetogrupopdm.api.SupabaseClient;
 import pt.ubi.di.pdm.projetogrupopdm.common.SessionManager;
+import pt.ubi.di.pdm.projetogrupopdm.common.model.Report;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Horario;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Linha;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.LinhaParagem;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Paragens;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.MapRepository;
 import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.RepoCallback;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class MapFragment extends Fragment {
 
@@ -85,7 +91,10 @@ public class MapFragment extends Fragment {
     private static final String LAYER_ROUTE = "layer-rota";
     private static final String SOURCE_BUSES = "source-autocarros";
     private static final String LAYER_BUSES = "layer-autocarros";
+    private static final String SOURCE_REPORTS = "source-reportes";
+    private static final String LAYER_REPORTS = "layer-reportes";
     private static final String ICON_STOP = "icon-stop";
+    private static final String ICON_REPORT = "icon-report";
 
     private static Linha linhaPendente = null;
 
@@ -104,9 +113,11 @@ public class MapFragment extends Fragment {
     private List<Linha> linhasDisponiveis = new ArrayList<>();
     private List<Paragens> todasParagens = new ArrayList<>();
     private List<Paragens> paragensVisiveis = new ArrayList<>();
+    private List<Report> reportesAtivos = new ArrayList<>();
     private List<Point> pontosRotaAtual = new ArrayList<>();
     private String corRotaAtual = "#0F172A";
     private Long linhaSelecionadaId = null;
+    private long paragemSelecionadaId = -1L;
 
     private final Map<Long, List<LinhaParagem>> percursosPorLinha = new HashMap<>();
     private final Map<Long, List<Horario>> horariosPorLinha = new HashMap<>();
@@ -150,7 +161,12 @@ public class MapFragment extends Fragment {
         inicializarMapa();
         carregarParagens();
         carregarLinhas();
+        carregarReportes();
         mostrarPontos(view);
+
+        getChildFragmentManager().setFragmentResultListener("reporte_criado", getViewLifecycleOwner(), (requestKey, result) -> {
+            carregarReportes();
+        });
 
         view.findViewById(R.id.card_points).setOnClickListener(v -> {
             BottomNavigationView nav = requireActivity().findViewById(R.id.fo_bottom_nav);
@@ -246,12 +262,43 @@ public class MapFragment extends Fragment {
                                 PropertyFactory.textAllowOverlap(true)
                         ));
 
+                // 4) Camada dos reportes ativos
+                Bitmap reportBitmap = criarIconeAutocarro("#EA580C");
+                if (reportBitmap != null) {
+                    style.addImage(ICON_REPORT, reportBitmap);
+                }
+                style.addSource(new GeoJsonSource(SOURCE_REPORTS));
+                style.addLayer(new SymbolLayer(LAYER_REPORTS, SOURCE_REPORTS)
+                        .withProperties(
+                                PropertyFactory.iconImage(ICON_REPORT),
+                                PropertyFactory.iconSize(0.75f),
+                                PropertyFactory.iconOffset(new Float[]{16f, -16f}),
+                                PropertyFactory.iconAllowOverlap(true),
+                                PropertyFactory.iconIgnorePlacement(true)
+                        ));
+
                 desenharNoMapa();
+                desenharReportesNoMapa();
                 atualizarPosicaoAutocarrosPelosHorarios();
             });
 
             map.addOnMapClickListener(point -> {
                 PointF screenPoint = map.getProjection().toScreenLocation(point);
+
+                List<Feature> reportFeatures = map.queryRenderedFeatures(screenPoint, LAYER_REPORTS);
+                if (!reportFeatures.isEmpty()) {
+                    Feature clickedReport = reportFeatures.get(0);
+                    if (clickedReport.hasProperty("id")) {
+                        long reportId = clickedReport.getNumberProperty("id").longValue();
+                        for (Report r : reportesAtivos) {
+                            if (r.getId() == reportId) {
+                                ReportDetailBottomSheet.newInstance(r)
+                                        .show(getChildFragmentManager(), "report_detail");
+                                return true;
+                            }
+                        }
+                    }
+                }
 
                 List<Feature> busFeatures = map.queryRenderedFeatures(screenPoint, LAYER_BUSES);
                 if (!busFeatures.isEmpty()) {
@@ -268,6 +315,7 @@ public class MapFragment extends Fragment {
                     Feature clicked = features.get(0);
                     if (clicked.hasProperty("id")) {
                         long paragemId = clicked.getNumberProperty("id").longValue();
+                        paragemSelecionadaId = paragemId;
                         String nome = clicked.getStringProperty("nome");
                         if (tvCurrentStop != null && nome != null) {
                             tvCurrentStop.setText(nome);
@@ -291,17 +339,62 @@ public class MapFragment extends Fragment {
             @Override
             public void onSuccess(List<Paragens> stops) {
                 if (!isAdded()) return;
-                todasParagens = stops;
+                todasParagens = stops != null ? stops : new ArrayList<>();
+                if (paragemSelecionadaId <= 0 && !todasParagens.isEmpty()) {
+                    paragemSelecionadaId = todasParagens.get(0).getId();
+                }
                 if (linhaPendente == null && pontosRotaAtual.isEmpty()) {
-                    paragensVisiveis = stops;
+                    paragensVisiveis = todasParagens;
                     desenharNoMapa();
                 }
+                desenharReportesNoMapa();
             }
 
             @Override
             public void onError(String message) {
             }
         });
+    }
+
+    private void carregarReportes() {
+        ReportsApi api = SupabaseClient.getClient(requireContext()).create(ReportsApi.class);
+        api.getReportes("eq.true", null, "*", "id.desc", 50).enqueue(new Callback<List<Report>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<Report>> call, @NonNull Response<List<Report>> response) {
+                if (!isAdded()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    reportesAtivos = response.body();
+                    desenharReportesNoMapa();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<Report>> call, @NonNull Throwable t) {
+            }
+        });
+    }
+
+    private void desenharReportesNoMapa() {
+        if (mapLibreMap == null || mapLibreMap.getStyle() == null) return;
+        GeoJsonSource reportsSource = mapLibreMap.getStyle().getSourceAs(SOURCE_REPORTS);
+        if (reportsSource == null) return;
+
+        Map<Long, Paragens> mapaParagens = new HashMap<>();
+        for (Paragens p : todasParagens) {
+            mapaParagens.put(p.getId(), p);
+        }
+
+        List<Feature> features = new ArrayList<>();
+        for (Report r : reportesAtivos) {
+            Paragens p = mapaParagens.get(r.getParagemId());
+            if (p != null && p.hasCoordinates()) {
+                Feature f = Feature.fromGeometry(Point.fromLngLat(p.getLongitude(), p.getLatitude()));
+                f.addNumberProperty("id", r.getId());
+                features.add(f);
+            }
+        }
+
+        reportsSource.setGeoJson(FeatureCollection.fromFeatures(features));
     }
 
     private void carregarLinhas() {
@@ -726,8 +819,11 @@ public class MapFragment extends Fragment {
     }
 
     private void ligarCartao(View root, int idCartao, String tipo) {
-        root.findViewById(idCartao).setOnClickListener(v ->
-                CreateReportBottomSheet.newInstance(tipo).show(getChildFragmentManager(), "create_report"));
+        root.findViewById(idCartao).setOnClickListener(v -> {
+            long idParaEnviar = paragemSelecionadaId > 0 ? paragemSelecionadaId : 8L;
+            CreateReportBottomSheet.newInstance(tipo, idParaEnviar)
+                    .show(getChildFragmentManager(), "create_report");
+        });
     }
 
     @Override

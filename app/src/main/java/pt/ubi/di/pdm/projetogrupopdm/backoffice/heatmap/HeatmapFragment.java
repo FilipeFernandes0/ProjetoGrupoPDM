@@ -16,30 +16,39 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import pt.ubi.di.pdm.projetogrupopdm.R;
 import pt.ubi.di.pdm.projetogrupopdm.backoffice.model.HeatmapStats;
 import pt.ubi.di.pdm.projetogrupopdm.backoffice.viewModel.BackofficeViewModel;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Linha;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.LinhaParagem;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.model.Paragens;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.MapRepository;
+import pt.ubi.di.pdm.projetogrupopdm.frontoffice.repository.RepoCallback;
 
 public class HeatmapFragment extends Fragment {
 
     private BackofficeViewModel viewModel;
+    private MapRepository mapRepository;
 
-    // Filtros superiores
     private TextView chipTodas, chipAtrasos, chipLotacao, chipInseguranca;
 
-    // Top 3 paragens
+    private LinearLayout layoutHeatmapLines;
+    private LinesHeatmapView linesHeatmapView;
+    private final List<LinesHeatmapView.LinhaComPercurso> linhasCarregadas = new ArrayList<>();
+    private Long selectedHeatmapLineId = null;
+
     private TextView tvTopStop1Name, tvTopStop1Pct;
     private TextView tvTopStop2Name, tvTopStop2Pct;
     private TextView tvTopStop3Name, tvTopStop3Pct;
 
-    // Horas críticas
     private LinearLayout layoutStopChips;
     private LinearLayout layoutHourlyBars;
     private TextView tvHourDetail;
 
-    private HeatmapStats currentStats;
     private String selectedStopName = "Todas as paragens";
     private int selectedHour = 8;
 
@@ -54,18 +63,18 @@ public class HeatmapFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        mapRepository = new MapRepository(requireContext());
         bindViews(view);
         setupFilterChips();
+        carregarLinhasReais();
 
         viewModel = new ViewModelProvider(requireActivity()).get(BackofficeViewModel.class);
 
-        viewModel.getSelectedTipoFilter().observe(getViewLifecycleOwner(), tipo -> {
-            atualizarEstiloFiltros(tipo != null ? tipo : "Todas");
-        });
+        viewModel.getSelectedTipoFilter().observe(getViewLifecycleOwner(), tipo ->
+                atualizarEstiloFiltros(tipo != null ? tipo : "Todas"));
 
         viewModel.getHeatmapStats().observe(getViewLifecycleOwner(), stats -> {
             if (stats != null) {
-                currentStats = stats;
                 atualizarEcra(stats);
             }
         });
@@ -77,6 +86,9 @@ public class HeatmapFragment extends Fragment {
         chipLotacao = v.findViewById(R.id.chipLotacao);
         chipInseguranca = v.findViewById(R.id.chipInseguranca);
 
+        layoutHeatmapLines = v.findViewById(R.id.layoutHeatmapLines);
+        linesHeatmapView = v.findViewById(R.id.linesHeatmapView);
+
         tvTopStop1Name = v.findViewById(R.id.tvTopStop1Name);
         tvTopStop1Pct = v.findViewById(R.id.tvTopStop1Pct);
         tvTopStop2Name = v.findViewById(R.id.tvTopStop2Name);
@@ -87,6 +99,76 @@ public class HeatmapFragment extends Fragment {
         layoutStopChips = v.findViewById(R.id.layoutStopChips);
         layoutHourlyBars = v.findViewById(R.id.layoutHourlyBars);
         tvHourDetail = v.findViewById(R.id.tvHourDetail);
+    }
+
+    private void carregarLinhasReais() {
+        mapRepository.getLines(new RepoCallback<List<Linha>>() {
+            @Override
+            public void onSuccess(List<Linha> linhas) {
+                if (!isAdded() || linhas == null) return;
+                linhasCarregadas.clear();
+
+                for (Linha l : linhas) {
+                    mapRepository.getLineStops(l.getId(), "IDA", new RepoCallback<List<LinhaParagem>>() {
+                        @Override
+                        public void onSuccess(List<LinhaParagem> percurso) {
+                            if (!isAdded() || percurso == null) return;
+                            List<Paragens> stops = new ArrayList<>();
+                            for (LinhaParagem lp : percurso) {
+                                if (lp.getParagem() != null) {
+                                    stops.add(lp.getParagem());
+                                }
+                            }
+                            linhasCarregadas.add(new LinesHeatmapView.LinhaComPercurso(l, stops));
+                            linhasCarregadas.sort((a, b) -> Long.compare(a.linha.getId(), b.linha.getId()));
+
+                            // Seleciona a Linha 11 por defeito (ou a primeira disponível caso ainda não tenha carregado)
+                            if (selectedHeatmapLineId == null || "11".equals(l.getCodigo())) {
+                                for (LinesHeatmapView.LinhaComPercurso item : linhasCarregadas) {
+                                    if ("11".equals(item.linha.getCodigo())) {
+                                        selectedHeatmapLineId = item.linha.getId();
+                                        break;
+                                    }
+                                }
+                                if (selectedHeatmapLineId == null && !linhasCarregadas.isEmpty()) {
+                                    selectedHeatmapLineId = linhasCarregadas.get(0).linha.getId();
+                                }
+                            }
+
+                            linesHeatmapView.setLinhas(linhasCarregadas);
+                            linesHeatmapView.setFiltroLinhaId(selectedHeatmapLineId);
+                            renderLineChips();
+                        }
+
+                        @Override
+                        public void onError(String message) {
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void onError(String message) {
+            }
+        });
+    }
+
+    private void renderLineChips() {
+        if (layoutHeatmapLines == null) return;
+        layoutHeatmapLines.removeAllViews();
+        float density = getResources().getDisplayMetrics().density;
+
+        for (int i = 0; i < linhasCarregadas.size(); i++) {
+            LinesHeatmapView.LinhaComPercurso item = linhasCarregadas.get(i);
+            boolean selected = selectedHeatmapLineId != null && selectedHeatmapLineId == item.linha.getId();
+            TextView chip = criarChipParagem("Linha " + item.linha.getCodigo(), selected, i > 0, density);
+            chip.setOnClickListener(v -> {
+                selectedHeatmapLineId = item.linha.getId();
+                linesHeatmapView.setFiltroLinhaId(selectedHeatmapLineId);
+                renderLineChips();
+            });
+            layoutHeatmapLines.addView(chip);
+        }
     }
 
     private void setupFilterChips() {
@@ -114,17 +196,23 @@ public class HeatmapFragment extends Fragment {
     }
 
     private void atualizarEcra(HeatmapStats stats) {
-        // 1. Atualizar pódio Top 3 paragens
         List<HeatmapStats.StopStat> stops = stats.stops != null ? stats.stops : new ArrayList<>();
+
+        Map<Long, Integer> pctMap = new HashMap<>();
+        for (HeatmapStats.StopStat s : stops) {
+            pctMap.put(s.id, s.pct);
+        }
+        if (linesHeatmapView != null) {
+            linesHeatmapView.setIntensidades(pctMap);
+        }
+
         preencherTopStop(tvTopStop1Name, tvTopStop1Pct, stops, 0);
         preencherTopStop(tvTopStop2Name, tvTopStop2Pct, stops, 1);
         preencherTopStop(tvTopStop3Name, tvTopStop3Pct, stops, 2);
 
-        // 2. Atualizar chips horizontais das paragens em "Horas críticas"
         Long activeParagemId = viewModel.getSelectedParagemId().getValue();
         renderStopChips(stops, activeParagemId);
 
-        // 3. Descobrir a hora com mais reportes para destacar por defeito
         List<HeatmapStats.HourStat> hourly = stats.hours != null ? stats.hours : new ArrayList<>();
         int peakHour = 8;
         int maxCount = 0;
@@ -155,7 +243,6 @@ public class HeatmapFragment extends Fragment {
         layoutStopChips.removeAllViews();
         float density = getResources().getDisplayMetrics().density;
 
-        // Chip "Todas" (paragemId = null)
         TextView allChip = criarChipParagem("Todas", activeParagemId == null, false, density);
         if (activeParagemId == null) selectedStopName = "Todas as paragens";
         allChip.setOnClickListener(v -> viewModel.setParagemId(null));
@@ -195,7 +282,7 @@ public class HeatmapFragment extends Fragment {
         int minHeightPx = Math.round(8 * density);
         int maxHeightPx = Math.round(108 * density);
 
-        int childCount = layoutHourlyBars.getChildCount(); // 16 colunas (7h às 22h)
+        int childCount = layoutHourlyBars.getChildCount();
         for (int i = 0; i < childCount; i++) {
             final int hour = 7 + i;
             int count = 0;
@@ -210,7 +297,6 @@ public class HeatmapFragment extends Fragment {
             View bar = col.getChildAt(0);
             TextView label = (TextView) col.getChildAt(1);
 
-            // Altura proporcional
             int barHeight = minHeightPx;
             if (maxCount > 0 && count > 0) {
                 barHeight = minHeightPx + Math.round(((float) count / maxCount) * (maxHeightPx - minHeightPx));
@@ -221,10 +307,8 @@ public class HeatmapFragment extends Fragment {
             lp.width = Math.round((hour == selectedHour ? 15 : 14) * density);
             bar.setLayoutParams(lp);
 
-            // Cor conforme severidade
             bar.setBackgroundTintList(ColorStateList.valueOf(getCorSeveridade(count, maxCount)));
 
-            // Destaque na etiqueta da hora selecionada
             if (hour == selectedHour) {
                 label.setTextColor(Color.parseColor("#0B2545"));
                 label.setTypeface(null, Typeface.BOLD);
@@ -244,11 +328,11 @@ public class HeatmapFragment extends Fragment {
     private int getCorSeveridade(int count, int maxCount) {
         if (count <= 0 || maxCount <= 0) return Color.parseColor("#E2E8F0");
         float ratio = (float) count / maxCount;
-        if (ratio >= 0.85f) return Color.parseColor("#C83214"); // Crítico
-        if (ratio >= 0.65f) return Color.parseColor("#EA580C"); // Alto
-        if (ratio >= 0.45f) return Color.parseColor("#F97316"); // Moderado-alto
-        if (ratio >= 0.25f) return Color.parseColor("#FBBF24"); // Moderado
-        return Color.parseColor("#FDE047");                     // Baixo
+        if (ratio >= 0.85f) return Color.parseColor("#C83214");
+        if (ratio >= 0.65f) return Color.parseColor("#EA580C");
+        if (ratio >= 0.45f) return Color.parseColor("#F97316");
+        if (ratio >= 0.25f) return Color.parseColor("#FBBF24");
+        return Color.parseColor("#FDE047");
     }
 
     private void atualizarDetalheHora(List<HeatmapStats.HourStat> hourly, int hour) {

@@ -6,16 +6,16 @@
     android:background="#F5F7FA"
     android:orientation="vertical">
 
-    <!-- Cabeçalho fixo do Backoffice a ocupar o topo todo -->
+    <!-- Cabeçalho compacto do Backoffice -->
     <LinearLayout
         android:id="@+id/headerBackoffice"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_backoffice_header"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="18dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -23,46 +23,45 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:letterSpacing="0.06"
-                android:text="CÂMARA MUNICIPAL DA COVILHÃ"
-                android:textColor="#38D39F"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.05"
+                    android:text="CÂMARA MUNICIPAL DA COVILHÃ"
+                    android:textColor="#38D39F"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:text="Painel de Mobilidade"
+                    android:textColor="#FFFFFF"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <ImageButton
                 android:id="@+id/btnLogout"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Terminar sessão"
+                android:padding="4dp"
                 android:src="@drawable/ic_logout" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Painel de Mobilidade"
-            android:textColor="#FFFFFF"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="Linha UBI · dados anónimos da comunidade"
-            android:textColor="#B8C7D9"
-            android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -71,11 +70,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_live_badge"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="4dp"
                 android:text="• 2 novos hoje"
                 android:textColor="#38D39F"
-                android:textSize="11sp"
+                android:textSize="10sp"
                 android:textStyle="bold" />
 
             <Space
@@ -88,15 +87,15 @@
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_period_container"
                 android:orientation="horizontal"
-                android:padding="3dp">
+                android:padding="2dp">
 
                 <TextView
                     android:id="@+id/tab7Dias"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_period_selected"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="5dp"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="4dp"
                     android:text="7 dias"
                     android:textColor="#0B2545"
                     android:textSize="11sp"
@@ -106,8 +105,8 @@
                     android:id="@+id/tab30Dias"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="5dp"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="4dp"
                     android:text="30 dias"
                     android:textColor="#FFFFFF"
                     android:textSize="11sp" />
@@ -116,8 +115,8 @@
                     android:id="@+id/tabSemestre"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:paddingHorizontal="10dp"
-                    android:paddingVertical="5dp"
+                    android:paddingHorizontal="9dp"
+                    android:paddingVertical="4dp"
                     android:text="Semestre"
                     android:textColor="#FFFFFF"
                     android:textSize="11sp" />

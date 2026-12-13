@@ -249,13 +249,15 @@ public class MapFragment extends Fragment {
                 style.addLayer(new SymbolLayer(LAYER_BUSES, SOURCE_BUSES)
                         .withProperties(
                                 PropertyFactory.iconImage(get("icon_id")),
+                                PropertyFactory.iconAnchor(Property.ICON_ANCHOR_BOTTOM),
+                                PropertyFactory.iconOffset(new Float[]{0f, -4f}),
                                 PropertyFactory.iconAllowOverlap(true),
                                 PropertyFactory.iconIgnorePlacement(true),
                                 PropertyFactory.textField(get("label")),
                                 PropertyFactory.textFont(new String[]{"Noto Sans Bold"}),
                                 PropertyFactory.textSize(10.5f),
                                 PropertyFactory.textAnchor(Property.TEXT_ANCHOR_BOTTOM),
-                                PropertyFactory.textOffset(new Float[]{0f, -1.35f}),
+                                PropertyFactory.textOffset(new Float[]{0f, -3.3f}),
                                 PropertyFactory.textColor(Color.WHITE),
                                 PropertyFactory.textHaloColor(Color.parseColor("#0F172A")),
                                 PropertyFactory.textHaloWidth(2.2f),
@@ -746,7 +748,7 @@ public class MapFragment extends Fragment {
     }
 
     private Bitmap criarIconeAutocarro(String corHex) {
-        int size = 84;
+        int size = 66;
         Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
 

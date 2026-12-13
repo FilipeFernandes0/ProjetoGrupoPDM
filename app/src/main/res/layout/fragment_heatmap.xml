@@ -120,83 +120,29 @@
                 android:textSize="13sp" />
 
             <!-- Mapa esquemático + etiquetas das paragens + barra Baixa/Crítica -->
+            <!-- Filtros por linha dentro do Mapa de Calor -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/layoutHeatmapLines"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <!-- Mapa esquemático dinâmico das linhas reais + barra Baixa/Crítica -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="320dp">
 
-                <ImageView
+                <pt.ubi.di.pdm.projetogrupopdm.backoffice.heatmap.LinesHeatmapView
+                    android:id="@+id/linesHeatmapView"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="Linha UBI"
-                    android:scaleType="fitXY"
-                    android:src="@drawable/bg_heatmap_ubi" />
-
-                <!-- Etiquetas das 6 paragens -->
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="top|end"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginEnd="66dp"
-                    android:text="Pólo IV · Saúde"
-                    android:textColor="#0B2545"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="top|end"
-                    android:layout_marginTop="78dp"
-                    android:layout_marginEnd="102dp"
-                    android:text="Pólo das Engenharias"
-                    android:textColor="#0B2545"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="top|start"
-                    android:layout_marginStart="66dp"
-                    android:layout_marginTop="134dp"
-                    android:text="Pólo I · Reitoria"
-                    android:textColor="#0B2545"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="top|start"
-                    android:layout_marginStart="142dp"
-                    android:layout_marginTop="184dp"
-                    android:text="Praça do Município"
-                    android:textColor="#0B2545"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="top|start"
-                    android:layout_marginStart="96dp"
-                    android:layout_marginTop="236dp"
-                    android:text="Fórum Covilhã"
-                    android:textColor="#0B2545"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom|start"
-                    android:layout_marginStart="58dp"
-                    android:layout_marginBottom="44dp"
-                    android:text="Estação CP"
-                    android:textColor="#0B2545"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:layout_height="match_parent" />
 
                 <!-- Barra branca flutuante: Baixa -> Crítica -->
                 <LinearLayout
